@@ -1,0 +1,41 @@
+{
+  "name": "The Gentleman",
+  "short_name": "The Gentlema",
+  "lang": "es-EC",
+  "dir": "ltr",
+  "description": "Reserva de turnos y gestión de The Gentleman",
+  "start_url": "./index.html#resumen",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1C2A3A",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Reservar turno",
+      "url": "./index.html#cliente"
+    },
+    {
+      "name": "Agenda",
+      "url": "./index.html#agenda"
+    }
+  ]
+}

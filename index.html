@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1C2A3A">
+<meta name="description" content="Reserva de turnos y gestión de The Gentleman">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="The Gentlema">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>The Gentleman</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* APP mini · plantilla base de demos v1.0
+   Layout: barra superior con cambio de vista; vista cliente = columna tipo app móvil con navegación inferior;
+   panel admin = barra lateral + área de trabajo (pestañas desplazables en móvil). */
+:root {
+  --brand-l: #1E3B3A; --brand-dk: #7FC4BC; --accent-l: #B9822F; --accent-dk: #E0AE5E;
+  --bg: #F4F6F5; --surface: #FFFFFF; --surface-2: #EBEFED; --line: #D8DFDC;
+  --fg: #172120; --muted: #5B6866; --brand: var(--brand-l); --brand-ink: #FFFFFF;
+  --accent: var(--accent-l); --ok: #2B7A4B; --warn: #9C5F0C; --bad: #B3261E;
+  --ok-bg: #E3F2E8; --warn-bg: #FBEFD9; --bad-bg: #FBE4E2;
+  --f-display: "Playfair Display", "Space Grotesk", system-ui, sans-serif;
+  --f-text: "Inter", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r: 10px; --r-s: 6px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0E1413; --surface: #162020; --surface-2: #1D2928; --line: #2B3937;
+  --fg: #E4EBE9; --muted: #97A5A2; --brand: var(--brand-dk); --brand-ink: #0E1413;
+  --accent: var(--accent-dk); --ok: #6FCB93; --warn: #E6A84E; --bad: #F08A80;
+  --ok-bg: #18301F; --warn-bg: #33270F; --bad-bg: #3A1C1A; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0E1413; --surface: #162020; --surface-2: #1D2928; --line: #2B3937;
+  --fg: #E4EBE9; --muted: #97A5A2; --brand: var(--brand-dk); --brand-ink: #0E1413;
+  --accent: var(--accent-dk); --ok: #6FCB93; --warn: #E6A84E; --bad: #F08A80;
+  --ok-bg: #18301F; --warn-bg: #33270F; --bad-bg: #3A1C1A; color-scheme: dark }
+* { box-sizing: border-box }
+html, body { background: var(--bg); color: var(--fg) }
+body { font-family: var(--f-text); font-size: 14px; line-height: 1.45 }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface) }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.15 }
+h1 { font-size: 1.75rem; letter-spacing: -0.01em } h2 { font-size: 1.3rem } h3 { font-size: 1.02rem }
+p { margin: 0 }
+button, input, select, textarea { font: inherit; color: inherit }
+button { cursor: pointer }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted) }
+.small { font-size: 12.5px }
+.eyebrow { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600 }
+.boot { padding: 40px 16px; color: var(--muted) }
+
+/* Barra superior */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line) }
+.top-in { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+.logo { width: 36px; height: 36px; border-radius: 9px; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-family: var(--f-display); font-weight: 700; font-size: 15px; flex: none }
+.brand-name { font-family: var(--f-display); font-weight: 700; font-size: 16px; line-height: 1.1 }
+.demo-pill { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--warn-bg); color: var(--warn); font-weight: 600 }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 99px; padding: 3px; margin-left: auto }
+.seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 99px; font-weight: 600; color: var(--muted) }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.12) }
+.linkbtn { border: 0; background: none; color: var(--muted); text-decoration: underline; font-size: 12.5px; padding: 4px }
+
+/* Botones y campos */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); padding: 8px 14px; border-radius: var(--r-s); font-weight: 600; white-space: nowrap }
+.btn:hover { border-color: var(--muted) }
+.btn.pri { background: var(--brand); color: var(--brand-ink); border-color: var(--brand) }
+.btn.pri:hover { filter: brightness(1.08) }
+.btn.acc { background: var(--accent); color: #1a1205; border-color: var(--accent) }
+.btn.ghost { background: transparent }
+.btn.danger { color: var(--bad) }
+.btn.sm { padding: 5px 10px; font-size: 12.5px }
+.btn.block { width: 100% }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none }
+.field { display: grid; gap: 4px }
+.field label { font-size: 12.5px; font-weight: 600; color: var(--muted) }
+.input { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-s); padding: 9px 11px }
+.input:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent) }
+.err { color: var(--bad); font-size: 12.5px }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
+.between { justify-content: space-between }
+.stack { display: grid; gap: 12px }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 600; background: var(--surface-2); color: var(--muted); white-space: nowrap }
+.chip.ok { background: var(--ok-bg); color: var(--ok) } .chip.warn { background: var(--warn-bg); color: var(--warn) } .chip.bad { background: var(--bad-bg); color: var(--bad) }
+.chip.brand { background: color-mix(in srgb, var(--brand) 16%, transparent); color: var(--brand) }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none }
+
+/* ===== Vista cliente ===== */
+.client-wrap { display: flex; justify-content: center; padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+.phone { width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; min-height: 640px; box-shadow: 0 10px 30px rgba(0,0,0,.08) }
+.phone-body { flex: 1; overflow-y: auto; max-height: 72vh; min-height: 560px }
+.hero { background: var(--brand); color: var(--brand-ink); padding: 26px 20px 22px; display: grid; gap: 10px }
+.hero h1 { font-size: 1.9rem }
+.hero .muted { color: inherit; opacity: .8 }
+.hero .btn { background: var(--accent); color: #1a1205; border-color: var(--accent); justify-self: start }
+.c-sec { padding: 18px 18px; display: grid; gap: 12px; border-bottom: 1px solid var(--line) }
+.c-sec:last-child { border-bottom: 0 }
+.svc { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 0; border-top: 1px solid var(--line); align-items: start }
+.svc:first-child { border-top: 0 }
+.svc .price { font-family: var(--f-display); font-weight: 700; font-size: 16px }
+.svc-sel { width: 100%; text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 11px 12px; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center }
+.svc-sel[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 7%, var(--surface)) }
+.check { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 13px; color: var(--brand-ink) }
+[aria-pressed="true"] > .check { background: var(--brand); border-color: var(--brand) }
+.tabs-b { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); background: var(--surface) }
+.tabs-b button { border: 0; background: none; padding: 9px 4px 11px; font-size: 11.5px; font-weight: 600; color: var(--muted); display: grid; justify-items: center; gap: 3px }
+.tabs-b button[aria-current="page"] { color: var(--brand) }
+.tabs-b svg { width: 20px; height: 20px }
+.steps { display: flex; gap: 4px }
+.steps span { flex: 1; height: 4px; border-radius: 4px; background: var(--surface-2) }
+.steps span.on { background: var(--brand) }
+.chips-x { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x mandatory }
+.day { flex: none; scroll-snap-align: start; border: 1.5px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 8px 12px; display: grid; justify-items: center; min-width: 62px }
+.day b { font-family: var(--f-display); font-size: 18px }
+.day[aria-pressed="true"] { border-color: var(--brand); background: var(--brand); color: var(--brand-ink) }
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px }
+.slot { border: 1.5px solid var(--line); background: var(--surface); border-radius: var(--r-s); padding: 8px 4px; font-weight: 600 }
+.slot[aria-pressed="true"] { border-color: var(--brand); background: var(--brand); color: var(--brand-ink) }
+.pro { width: 100%; text-align: left; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; border: 1.5px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 11px 12px }
+.pro[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 7%, var(--surface)) }
+.avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #fff; flex: none }
+.sum { background: var(--surface-2); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 6px }
+.sum .row { justify-content: space-between }
+.footer-cta { position: sticky; bottom: 0; background: var(--surface); padding: 12px 18px; border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: center }
+.ok-badge { width: 54px; height: 54px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); display: grid; place-items: center; font-size: 26px }
+
+/* ===== Panel admin ===== */
+.admin { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: calc(100vh - 60px) }
+.side { background: var(--surface); border-right: 1px solid var(--line); padding: 16px 10px; display: grid; align-content: start; gap: 2px }
+.side button { border: 0; background: none; text-align: left; padding: 9px 12px; border-radius: var(--r-s); font-weight: 600; color: var(--muted); display: flex; gap: 10px; align-items: center }
+.side button svg { width: 18px; height: 18px; flex: none }
+.side button[aria-current="page"] { background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand) }
+.side .who { padding: 4px 8px 14px; display: grid; gap: 4px }
+.side .who select { font-size: 13px; padding: 7px 8px }
+.main { padding-block: 22px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 18px; align-content: start; min-width: 0 }
+@media (min-width: 900px) { .main { padding-left: 28px; padding-right: 28px } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; min-width: 0 }
+.card > h3 { margin-bottom: 10px }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 4px }
+.kpi .v { font-family: var(--f-display); font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px }
+.tbl-wrap { overflow-x: auto }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px }
+th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap }
+td { padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: middle }
+tr.click { cursor: pointer } tr.click:hover td { background: var(--surface-2) }
+td.r, th.r { text-align: right }
+.list-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line) }
+.list-row:first-of-type { border-top: 0 }
+.mobile-tabs { display: none }
+@media (max-width: 899px) {
+  .admin { grid-template-columns: minmax(0, 1fr) }
+  .side { display: none }
+  .mobile-tabs { display: flex; gap: 6px; overflow-x: auto; background: var(--surface); border-bottom: 1px solid var(--line); padding-block: 8px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+  .mobile-tabs button { flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 6px 12px; font-weight: 600; font-size: 13px; color: var(--muted) }
+  .mobile-tabs button[aria-current="page"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand) }
+}
+
+/* Agenda */
+.ag-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface) }
+.ag { display: grid; min-width: 560px; position: relative }
+.ag-head { position: sticky; top: 0; background: var(--surface); z-index: 2; display: flex; align-items: center; gap: 8px; padding: 10px; border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); font-weight: 600; min-width: 0 }
+.ag-col { position: relative; border-left: 1px solid var(--line) }
+.ag-hours { position: relative }
+.ag-hours span { position: absolute; right: 6px; font-size: 11px; color: var(--muted); transform: translateY(-50%) }
+.ag-line { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--line) }
+.ag-line.h { border-top-style: solid }
+.appt { position: absolute; left: 4px; right: 4px; border-radius: 6px; padding: 4px 7px; font-size: 12px; line-height: 1.25; overflow: hidden; text-align: left; border: 0; border-left: 4px solid; display: grid; align-content: start; gap: 1px }
+.appt b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.appt span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .85 }
+.appt.st-completada { opacity: .62 }
+.appt.st-no_asistio, .appt.st-cancelada { opacity: .5; text-decoration: line-through }
+.now-line { position: absolute; left: 0; right: 0; height: 2px; background: var(--bad); z-index: 1 }
+.now-line::before { content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad) }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted) }
+
+/* Modal */
+.scrim { position: fixed; inset: 0; background: rgba(8, 14, 13, .5); z-index: 50; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)) }
+.modal { background: var(--surface); border-radius: 14px; width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; padding: 20px; display: grid; gap: 14px; border: 1px solid var(--line) }
+.modal-h { display: flex; justify-content: space-between; align-items: start; gap: 10px }
+.x { border: 0; background: var(--surface-2); width: 30px; height: 30px; border-radius: 50%; font-size: 16px; flex: none }
+.toast { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 99px; font-weight: 600; z-index: 60; box-shadow: 0 6px 20px rgba(0,0,0,.2); max-width: calc(100% - 32px) }
+.bar-h { height: 8px; border-radius: 8px; background: var(--surface-2); overflow: hidden }
+.bar-h > i { display: block; height: 100%; background: var(--brand); border-radius: 8px }
+.progress { height: 10px; border-radius: 10px; background: var(--surface-2); overflow: hidden }
+.progress > i { display: block; height: 100%; background: var(--accent) }
+.qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: var(--r-s) }
+.qty button { border: 0; background: none; width: 28px; height: 28px; font-weight: 700 }
+.qty span { min-width: 22px; text-align: center }
+.pos-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px }
+.pos-item { border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-s); padding: 9px 10px; text-align: left; display: grid; gap: 2px }
+.pos-item:hover { border-color: var(--brand) }
+.pay { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px }
+.pay button { border: 1.5px solid var(--line); background: var(--surface); border-radius: var(--r-s); padding: 9px 6px; font-weight: 600 }
+.pay button[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--surface)); color: var(--brand) }
+.chart text { fill: var(--muted); font-size: 11px; font-family: var(--f-text) }
+.chart .gridl { stroke: var(--line) }
+.chart .bar { fill: var(--brand) }
+.chart .bar.hi { fill: var(--accent) }
+
+/* Poste de barbero (tema barbería): cilindro de vidrio con franjas rojo/blanco/azul que suben y tapas cromadas. Escala con font-size. */
+.pole { --chrome: linear-gradient(90deg, #1E2226 0%, #6C737A 14%, #E9ECEE 32%, #FFFFFF 40%, #9AA1A7 58%, #3A3F44 82%, #15181B 100%);
+  display: inline-flex; flex-direction: column; align-items: center; flex: none; font-size: 12px; width: 1em; height: 3.6em }
+.pole i { display: block; flex: none }
+.pole .cap { width: 100%; height: .62em; background: var(--chrome) }
+.pole .cap.t { border-radius: 50% 50% 8% 8% / 80% 80% 10% 10% }
+.pole .cap.b { border-radius: 8% 8% 50% 50% / 10% 10% 80% 80% }
+.pole .ring { width: 118%; height: .2em; border-radius: .1em; background: var(--chrome) }
+.pole .glass { flex: 1 1 auto; width: 88%; position: relative; overflow: hidden; background-color: #fff;
+  background-image: linear-gradient(45deg, #D7141A 25%, #F7F7F7 25% 50%, #0B55B8 50% 75%, #F7F7F7 75%);
+  background-size: 1.3em 1.3em; animation: pole-spin 1.6s linear infinite }
+.pole .glass::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(0,0,0,.35) 0%, rgba(255,255,255,.15) 12%, rgba(255,255,255,.6) 24%, rgba(255,255,255,0) 40%, rgba(0,0,0,0) 70%, rgba(0,0,0,.35) 100%) }
+.pole.off .glass { animation: none }
+@keyframes pole-spin { from { background-position: 0 0 } to { background-position: 0 -1.3em } }
+.boot-pole { font-size: 20px; height: 4.6em }
+.hero { position: relative }
+.hero .pole { position: absolute; right: 18px; top: 20px; font-size: 24px; height: 5.4em }
+.hero.con-poste { padding-right: 64px }
+.logo-img { height: 40px; width: auto; max-width: 96px; border-radius: 8px; object-fit: contain; background: #fff; padding: 2px 4px; border: 1px solid var(--line); flex: none }
+.hero-logo { height: 72px; width: auto; max-width: 150px; border-radius: 12px; object-fit: contain; background: #fff; padding: 4px 8px; flex: none }
+.logos { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px }
+.logo-opt { border: 1.5px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 10px; display: grid; gap: 6px; justify-items: center; font-weight: 600; font-size: 12.5px }
+.logo-opt[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, var(--surface)) }
+.logo-opt img { width: 100%; max-width: 110px; height: 72px; border-radius: 12px; object-fit: contain; background: #fff }
+.logo-opt .ph { width: 72px; height: 72px; border-radius: 12px }
+.upload { position: relative; overflow: hidden }
+.upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer }
+.switch { display: flex; align-items: center; gap: 10px; cursor: pointer }
+.switch input { width: 18px; height: 18px; accent-color: var(--brand) }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
+</style>
+
+</head>
+<body>
+<div id="root"><div class="boot" style="display:flex;gap:14px;align-items:center;justify-content:center;padding:60px 16px"><span class="pole boot-pole"><i class="cap t"></i><i class="ring"></i><i class="glass"></i><i class="ring"></i><i class="cap b"></i></span><p>Cargando demo interactiva…</p></div></div>
+
+<script src="vendor/react.production.min.js"></script>
+<script src="vendor/react-dom.production.min.js"></script>
+<script src="vendor/htm.umd.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script>window.APP_CONFIG = {"version": "1.0", "id": "barberia-the-gentleman", "tipoNegocio": "barberia", "negocio": {"nombre": "The Gentleman", "eslogan": "Barbería clásica para el caballero moderno", "direccion": "Quitumbe Ñan y Cardenal de la Torre, Quito, Ecuador", "telefono": "0991 112 233", "instagram": "@thegentleman (por confirmar)", "moneda": "USD", "ciudad": "Quito", "whatsapp": "099 111 2233", "locale": "es-EC", "impuesto": {"nombre": "IVA", "tasa": 0.15, "incluidoEnPrecio": true}}, "marca": {"logoTexto": "TG", "primario": "#1C2A3A", "primarioOscuro": "#9FB8D6", "acento": "#B08D57", "acentoOscuro": "#D9B77E", "fuenteTitulos": "Playfair Display", "fuenteTexto": "Inter", "logoArchivo": "marcas/assets/the-gentleman-logo.png", "logo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAC4CAIAAABBzuEZAAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOjhjOTU5ZmZkLTg5M2QtNGEzZS04YzQ4LTM2MWU1MzRiMGQ1YwAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNoaPwumD05RCG1nYYvZArO8wAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6OTA5N2E5MzAtOGU5OC00MWRhLWIxMDgtZDVlNjY3ZTE5NTY1bHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaCR5oj0fmeCN8/GQN864PM4AAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIF6YZ/gcIyAmVB89160nTaVJgFLnS67sAk8nR9mSpuT0pGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2iPGqOE2CWuvMNYmr0Nvmr0AAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggljTcofFR+TWr3c/M7RjJLFOuc/MfetkJCH4maGQXLW9kbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTo4Yzk1OWZmZC04OTNkLTRhM2UtOGM0OC0zNjFlNTM0YjBkNWMvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDphMGQ4OTMxMC03MDQ1LTQwYTktODI2Yi1iZTI0ZmU3ZGI2YmRyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggXphn+BwjICZUHz3XrSdNpUmAUudLruwCTydH2ZKm5PSiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYILn1Vpzeb1LW3xkFN33AhIvYYYLbO3S9YJHlQkF62VPComN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYIGIF+OWf5OIq+fUqG4Z9ed03qotPTRfXeSuxH7D+3BRodGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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"}, "vocabulario": {"profesional": "barbero", "profesionales": "barberos", "cita": "turno", "citas": "turnos", "servicio": "servicio", "servicios": "servicios"}, "modulos": {"nucleo": true, "servicios": true, "personal": true, "clientes": true, "reservas": true, "pagos_caja": true}, "proximamente": ["reportes", "inventario", "fidelizacion", "notificaciones"], "temaVisual": "poste_barbero", "enlaceReserva": "", "mensajeWhatsApp": "Hola 👋 En The Gentleman ya puedes reservar tu {cita} desde el celular, eligiendo barbero y hora, sin esperar respuesta: {enlace}", "respuestaWhatsApp": "¡Hola! Gracias por escribir a The Gentleman 💈 Para agendar tu {cita} elige barbero y hora aquí, queda confirmado al instante: {enlace}", "horario": {"intervaloMin": 10, "dias": {"1": ["09:00", "20:00"], "2": ["09:00", "20:00"], "3": ["09:00", "20:00"], "4": ["09:00", "20:00"], "5": ["09:00", "20:00"], "6": ["09:00", "20:00"], "0": ["09:00", "14:00"]}}, "reservas": {"anticipacionMinHoras": 1, "anticipacionMaxDias": 21}, "categorias": [{"id": "cortes", "nombre": "Cortes"}, {"id": "barba", "nombre": "Barba"}, {"id": "combos", "nombre": "Combos"}, {"id": "extras", "nombre": "Extras"}], "servicios": [{"id": "corte_clasico", "nombre": "Corte clásico", "categoria": "cortes", "precio": 10, "duracion": 30, "descripcion": "Tijera y máquina, lavado y peinado.", "popular": false, "peso": 30}, {"id": "corte_fade", "nombre": "Corte diseño / fade", "categoria": "cortes", "precio": 12, "duracion": 40, "descripcion": "Degradado (low, mid, high o skin fade) con diseño opcional.", "popular": true, "peso": 26}, {"id": "corte_infantil", "nombre": "Corte infantil (hasta 12 años)", "categoria": "cortes", "precio": 7, "duracion": 25, "descripcion": "Corte para niños con paciencia incluida.", "popular": false, "peso": 8}, {"id": "barba", "nombre": "Perfilado de barba", "categoria": "barba", "precio": 6, "duracion": 20, "descripcion": "Perfilado con máquina y navaja, aceite de acabado.", "popular": false, "peso": 9}, {"id": "afeitado_toalla", "nombre": "Afeitado clásico con toalla caliente", "categoria": "barba", "precio": 8, "duracion": 30, "descripcion": "Toalla caliente, espuma, navaja y bálsamo.", "popular": false, "peso": 5}, {"id": "combo_corte_barba", "nombre": "Combo corte + barba", "categoria": "combos", "precio": 14, "duracion": 50, "descripcion": "Corte clásico o fade más perfilado de barba.", "popular": true, "peso": 18}, {"id": "cejas", "nombre": "Perfilado de cejas", "categoria": "extras", "precio": 3, "duracion": 10, "descripcion": "Con navaja o pinza.", "popular": false, "peso": 4}, {"id": "tinte", "nombre": "Tinte de cabello o barba", "categoria": "extras", "precio": 20, "duracion": 45, "descripcion": "Coloración completa, incluye producto.", "popular": false, "peso": 2}, {"id": "facial", "nombre": "Limpieza facial express", "categoria": "extras", "precio": 10, "duracion": 30, "descripcion": "Exfoliación, mascarilla de carbón y vapor.", "popular": false, "peso": 3}], "productos": [{"id": "pomada", "nombre": "Pomada fijación fuerte", "marca": "Suavecito", "precio": 12, "costo": 6.5, "stock": 14, "stockMinimo": 5, "venta": true}, {"id": "cera_mate", "nombre": "Cera mate", "marca": "Reuzel", "precio": 10, "costo": 5.2, "stock": 3, "stockMinimo": 5, "venta": true}, {"id": "aceite_barba", "nombre": "Aceite para barba 30 ml", "marca": "Lord Barber", "precio": 9, "costo": 4.0, "stock": 9, "stockMinimo": 4, "venta": true}, {"id": "shampoo", "nombre": "Shampoo anticaspa 250 ml", "marca": "Bioclean", "precio": 8, "costo": 3.8, "stock": 11, "stockMinimo": 4, "venta": true}, {"id": "aftershave", "nombre": "Bálsamo after shave", "marca": "Clubman", "precio": 7, "costo": 3.5, "stock": 6, "stockMinimo": 3, "venta": true}, {"id": "peine", "nombre": "Peine de bolsillo", "marca": "Barber Pro", "precio": 3, "costo": 0.9, "stock": 25, "stockMinimo": 10, "venta": true}, {"id": "cuchillas", "nombre": "Cuchillas de navaja x100", "marca": "Derby", "precio": null, "costo": 6.0, "stock": 2, "stockMinimo": 3, "venta": false}], "personal": [{"id": "andres", "nombre": "Andrés Villacís", "alias": "Andy", "rol": "profesional", "especialidad": "Fades y diseños", "comision": 0.45, "color": "#B9822F", "dias": [1, 2, 3, 4, 5, 6]}, {"id": "kevin", "nombre": "Kevin Morales", "alias": "Kevin", "rol": "profesional", "especialidad": "Barba y afeitado clásico", "comision": 0.4, "color": "#3E7D74", "dias": [2, 3, 4, 5, 6, 0]}, {"id": "jhon", "nombre": "Jhon Cárdenas", "alias": "Jhon", "rol": "profesional", "especialidad": "Cortes clásicos e infantiles", "comision": 0.4, "color": "#6C5FA8", "dias": [1, 3, 4, 5, 6, 0]}], "clientes": [{"id": "c01", "nombre": "Carlos Andrade", "telefono": "0991 234 567", "notas": "Fade medio, #1 a los lados. Raya marcada lado izquierdo.", "visitasPrevias": 14, "gastoPrevio": 161.0, "sellos": 8}, {"id": "c02", "nombre": "Diego Paredes", "telefono": "0987 654 321", "notas": "Clásico con tijera arriba, no le gusta muy corto.", "visitasPrevias": 9, "gastoPrevio": 103.5, "sellos": 5}, {"id": "c03", "nombre": "Luis Herrera", "telefono": "0998 765 432", "notas": "Combo cada 2 semanas. Barba en punta.", "visitasPrevias": 22, "gastoPrevio": 253.0, "sellos": 3}, {"id": "c04", "nombre": "Mateo Salazar", "telefono": "0976 543 210", "notas": "Primera vez con skin fade.", "visitasPrevias": 4, "gastoPrevio": 46.0, "sellos": 4}, {"id": "c05", "nombre": "Javier Ortiz", "telefono": "0965 432 109", "notas": "Afeitado completo, piel sensible: usar bálsamo sin alcohol.", "visitasPrevias": 31, "gastoPrevio": 356.5, "sellos": 2}, {"id": "c06", "nombre": "Sebastián Ruiz", "telefono": "0954 321 098", "notas": "Viene con su hijo Tomás (corte infantil).", "visitasPrevias": 6, "gastoPrevio": 69.0, "sellos": 6}, {"id": "c07", "nombre": "Fernando Castillo", "telefono": "0943 210 987", "notas": "Tinte negro natural en barba cada mes.", "visitasPrevias": 17, "gastoPrevio": 195.5, "sellos": 1}, {"id": "c08", "nombre": "Andrés Molina", "telefono": "0932 109 876", "notas": "", "visitasPrevias": 2, "gastoPrevio": 23.0, "sellos": 9}, {"id": "c09", "nombre": "Pablo Guerrero", "telefono": "0921 098 765", "notas": "Diseño de líneas en el lado derecho.", "visitasPrevias": 11, "gastoPrevio": 126.5, "sellos": 0}, {"id": "c10", "nombre": "Ricardo Vega", "telefono": "0910 987 654", "notas": "Cejas siempre con navaja.", "visitasPrevias": 7, "gastoPrevio": 80.5, "sellos": 7}, {"id": "c11", "nombre": "Esteban Mora", "telefono": "0998 877 665", "notas": "", "visitasPrevias": 3, "gastoPrevio": 34.5, "sellos": 3}, {"id": "c12", "nombre": "Gabriel Núñez", "telefono": "0988 776 655", "notas": "Cliente nuevo, llegó por Instagram.", "visitasPrevias": 1, "gastoPrevio": 11.5, "sellos": 1}], "usuarios": [{"nombre": "Rodrigo Espinoza", "rol": "dueno"}, {"nombre": "Daniela Pérez", "rol": "recepcion"}], "citasHoy": [{"id": "t01", "hora": "09:00", "clienteId": "c01", "personalId": "andres", "servicios": ["corte_fade"], "estado": "completada", "origen": "online"}, {"id": "t02", "hora": "09:00", "clienteId": "c05", "personalId": "kevin", "servicios": ["afeitado_toalla"], "estado": "completada", "origen": "whatsapp"}, {"id": "t03", "hora": "09:30", "clienteId": "c08", "personalId": "jhon", "servicios": ["corte_clasico"], "estado": "completada", "origen": "walk_in"}, {"id": "t04", "hora": "09:40", "clienteId": "c09", "personalId": "andres", "servicios": ["corte_fade", "cejas"], "estado": "completada", "origen": "online"}, {"id": "t05", "hora": "10:00", "clienteId": "c03", "personalId": "kevin", "servicios": ["combo_corte_barba"], "estado": "en_curso", "origen": "online"}, {"id": "t06", "hora": "10:00", "clienteId": "c06", "personalId": "jhon", "servicios": ["corte_clasico", "corte_infantil"], "estado": "en_curso", "origen": "recepcion"}, {"id": "t07", "hora": "10:30", "clienteId": "c04", "personalId": "andres", "servicios": ["corte_fade"], "estado": "confirmada", "origen": "online"}, {"id": "t08", "hora": "11:00", "clienteId": "c07", "personalId": "kevin", "servicios": ["tinte"], "estado": "confirmada", "origen": "online"}, {"id": "t09", "hora": "11:30", "clienteId": "c10", "personalId": "andres", "servicios": ["corte_clasico", "cejas"], "estado": "confirmada", "origen": "online"}, {"id": "t10", "hora": "12:00", "clienteId": "c02", "personalId": "jhon", "servicios": ["corte_clasico"], "estado": "confirmada", "origen": "whatsapp"}, {"id": "t11", "hora": "15:00", "clienteId": "c11", "personalId": "andres", "servicios": ["combo_corte_barba"], "estado": "confirmada", "origen": "online"}, {"id": "t12", "hora": "16:00", "clienteId": "c12", "personalId": "kevin", "servicios": ["facial"], "estado": "confirmada", "origen": "online"}, {"id": "t13", "hora": "17:30", "clienteId": "c03", "personalId": "jhon", "servicios": ["barba"], "estado": "cancelada", "origen": "online"}], "metodosPago": [{"id": "efectivo", "nombre": "Efectivo", "peso": 48}, {"id": "deuna", "nombre": "DeUna (QR)", "peso": 22}, {"id": "transferencia", "nombre": "Transferencia", "peso": 18}, {"id": "tarjeta", "nombre": "Tarjeta", "peso": 12}], "fidelizacion": {"visitasParaPremio": 10, "premio": "Corte clásico gratis (o 10 USD de descuento en otro servicio)"}, "caja": {"fondoInicial": 40}, "simulacion": {"semilla": 2026, "diasHistorial": 90, "ocupacionPasada": 0.3, "ocupacionHoy": 0.6, "ocupacionFutura": 0.22, "probProducto": 0.12, "probClienteDePaso": 0.25, "probNoAsistio": 0.04, "horaDemo": "11:45"}};</script>
+<script>
+(function () {
+'use strict';
+const CFG = window.APP_CONFIG;
+const { useState, useReducer, useEffect, useMemo, useRef } = React;
+const html = htm.bind(React.createElement);
+
+/* ---------- Marca ---------- */
+(function applyBrand() {
+  const m = CFG.marca || {}, s = document.documentElement.style;
+  if (m.primario) s.setProperty('--brand-l', m.primario);
+  if (m.primarioOscuro) s.setProperty('--brand-dk', m.primarioOscuro);
+  if (m.acento) s.setProperty('--accent-l', m.acento);
+  if (m.acentoOscuro) s.setProperty('--accent-dk', m.acentoOscuro);
+})();
+
+/* ---------- Utilidades ---------- */
+const V = Object.assign({ profesional: 'profesional', profesionales: 'profesionales', cita: 'cita', citas: 'citas', servicio: 'servicio', servicios: 'servicios' }, CFG.vocabulario || {});
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const LOCALE = CFG.negocio.locale || 'es-EC';
+const fmtMoney = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: CFG.negocio.moneda || 'USD', minimumFractionDigits: 2 });
+const money = n => fmtMoney.format(Math.round(n * 100) / 100);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const toMin = hhmm => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+const fromMin = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+/* Reloj de la demo: hora real si el local está abierto; si no, la hora fija de simulacion.horaDemo para que la demo siempre muestre un día en marcha. */
+const nowMin = () => { const d = new Date(); const m = d.getHours() * 60 + d.getMinutes(); const h = ((CFG.horario || {}).dias || {})[String(d.getDay())]; const fija = (CFG.simulacion || {}).horaDemo;
+  if (!fija || (h && m >= toMin(h[0]) && m < toMin(h[1]))) return m; return toMin(fija); };
+const relojDemo = () => { const d = new Date(); const m = d.getHours() * 60 + d.getMinutes(); return nowMin() !== m; };
+const today = () => ymd(new Date());
+const DOW = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const DOW_L = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const fechaLarga = s => { const d = parseYmd(s); return DOW_L[d.getDay()] + ' ' + d.getDate() + ' de ' + MES[d.getMonth()]; };
+const fechaCorta = s => { const d = parseYmd(s); return d.getDate() + ' ' + MES[d.getMonth()]; };
+const horarioDe = fecha => (CFG.horario.dias || {})[String(parseYmd(fecha).getDay())] || null;
+const STEP = CFG.horario.intervaloMin || 15;
+const svcById = Object.fromEntries(CFG.servicios.map(s => [s.id, s]));
+const staffById = Object.fromEntries(CFG.personal.map(p => [p.id, p]));
+const payById = Object.fromEntries(CFG.metodosPago.map(p => [p.id, p]));
+const initials = n => n.replace(/"[^"]*"/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const shortName = n => n.replace(/"[^"]*"\s*/g, '').split(' ')[0];
+const proName = id => { const p = staffById[id]; return p ? (p.alias || shortName(p.nombre)) : '—'; };
+const ANTICIPA = ((CFG.reservas || {}).anticipacionMinHoras ?? 0.5) * 60;
+const vendibles = () => CFG.productos.filter(p => p.venta !== false && p.precio != null);
+let uidN = 0; const uid = p => p + Date.now().toString(36) + (uidN++).toString(36);
+const mod = id => !!(CFG.modulos || {})[id];
+const TEMA_POSTE = (CFG.marca.decoracion || ((CFG.temaVisual || '') === 'poste_barbero' ? 'poste-barberia' : '') || (CFG.tipoNegocio === 'barberia' ? 'poste-barberia' : '')) === 'poste-barberia';
+function logosMuestra() {
+  const ini = (CFG.marca.logoTexto || initials(CFG.negocio.nombre)).slice(0, 3); const pri = CFG.marca.primario || '#1C2A3A', acc = CFG.marca.acento || '#B08D57';
+  const enc = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  const t = (x, y, size, fill, txt, w) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="${size}" font-weight="${w || 700}" fill="${fill}" letter-spacing="1">${txt}</text>`;
+  return [
+    ...(CFG.marca.logo ? [{ id: 'propio', nombre: 'Logo del negocio', src: CFG.marca.logo }] : []),
+    { id: 'insignia', nombre: 'Insignia', src: enc(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="58" fill="${pri}"/><circle cx="60" cy="60" r="50" fill="none" stroke="${acc}" stroke-width="2.5"/>${t(60, 70, 34, '#fff', ini)}${t(60, 92, 9, acc, 'BARBER SHOP', 600)}${t(60, 38, 9, acc, '★ ★ ★', 400)}</svg>`) },
+    { id: 'bigote', nombre: 'Bigote', src: enc(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="22" fill="#F5F1E8"/><path d="M18 62 C28 44 46 44 60 56 C74 44 92 44 102 62 C94 56 86 60 80 66 C72 72 64 66 60 62 C56 66 48 72 40 66 C34 60 26 56 18 62 Z" fill="${pri}"/>${t(60, 96, 15, pri, ini)}${t(60, 34, 9, acc, 'EST. ' + new Date().getFullYear(), 600)}</svg>`) },
+    { id: 'poste', nombre: 'Poste', src: enc(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><pattern id="r" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="24" height="24" fill="#fff"/><rect width="6" height="24" fill="#C8102E"/><rect x="12" width="6" height="24" fill="#1D4F9C"/></pattern></defs><rect width="120" height="120" rx="22" fill="${pri}"/><rect x="18" y="18" width="18" height="84" rx="9" fill="url(#r)" stroke="#C9CED2" stroke-width="2"/>${t(76, 66, 30, '#fff', ini)}${t(76, 84, 8, acc, 'BARBERÍA', 600)}</svg>`) },
+  ];
+}
+const prox = id => !mod(id) && (CFG.proximamente || []).includes(id);
+const ESTADOS = { confirmada: ['Confirmado', 'brand'], en_curso: ['En curso', 'warn'], completada: ['Atendido', 'ok'], no_asistio: ['No asistió', 'bad'], cancelada: ['Cancelado', ''] };
+const ORIGEN = Object.assign({ online: 'App', whatsapp: 'WhatsApp', telefono: 'Teléfono', recepcion: 'Recepción', walk_in: 'Sin cita' }, CFG.origenes || {});
+const activa = c => c.estado !== 'cancelada' && c.estado !== 'no_asistio';
+
+/* ---------- Generador de datos de ejemplo (determinista por semilla) ---------- */
+function rngFrom(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function pickW(r, list, key = 'peso') { const tot = list.reduce((s, x) => s + (x[key] || 1), 0); let v = r() * tot; for (const x of list) { v -= (x[key] || 1); if (v <= 0) return x; } return list[list.length - 1]; }
+
+function generar() {
+  const S = Object.assign({ semilla: 1, diasHistorial: 30, ocupacionPasada: .7, ocupacionHoy: .65, ocupacionFutura: .35, probProducto: .1, probClienteDePaso: .25, probNoAsistio: .04 }, CFG.simulacion || {});
+  const r = rngFrom(S.semilla + Number(today().replace(/-/g, '')) % 997);
+  const citas = [], ventas = [];
+  const hoy = today(), nm = nowMin();
+  const origenes = [{ id: 'online', peso: 50 }, { id: 'whatsapp', peso: 25 }, { id: 'telefono', peso: 10 }, { id: 'recepcion', peso: 15 }];
+  const fija = Array.isArray(CFG.citasHoy) && CFG.citasHoy.length > 0;
+  const vender = (c, r2) => { const items = c.servicios.map(id => ({ tipo: 'servicio', id, nombre: svcById[id].nombre, precio: svcById[id].precio, cant: 1 }));
+    if (mod('inventario') && r2 < S.probProducto && vendibles().length) { const pr = vendibles()[Math.floor(r() * vendibles().length)]; items.push({ tipo: 'producto', id: pr.id, nombre: pr.nombre, precio: pr.precio, cant: 1 }); }
+    const v = { id: uid('vt'), fecha: c.fecha, hora: fromMin(toMin(c.inicio) + c.duracion), clienteId: c.clienteId, clienteNombre: c.clienteNombre, personalId: c.personalId, items, total: items.reduce((a, i) => a + i.precio * i.cant, 0), metodo: pickW(r, CFG.metodosPago).id, citaId: c.id };
+    c.ventaId = v.id; ventas.push(v); };
+  if (fija && horarioDe(hoy)) CFG.citasHoy.forEach(x => {
+    const dur = Math.ceil(x.servicios.reduce((a, id) => a + svcById[id].duracion, 0) / STEP) * STEP; const t = toMin(x.hora);
+    let estado = x.estado === 'cancelada' ? 'cancelada' : t + dur <= nm ? 'completada' : t <= nm ? 'en_curso' : 'confirmada';
+    const cli = CFG.clientes.find(k => k.id === x.clienteId);
+    const c = { id: x.id, fecha: hoy, inicio: x.hora, duracion: dur, personalId: x.personalId, servicios: x.servicios, clienteId: cli ? cli.id : null, clienteNombre: cli ? cli.nombre : (x.clienteNombre || 'Cliente sin cita'), estado, origen: x.origen || 'online' };
+    if (estado === 'completada') vender(c, r()); citas.push(c); });
+  for (let off = -S.diasHistorial; off <= 6; off++) {
+    const fecha = ymd(addDays(new Date(), off)); const h = horarioDe(fecha); if (!h) continue;
+    if (off === 0 && fija) continue;
+    const dow = parseYmd(fecha).getDay(); const open = toMin(h[0]), close = toMin(h[1]);
+    const occ = off < 0 ? S.ocupacionPasada * (dow === 6 || dow === 5 ? 1.15 : dow === 1 ? .8 : 1) : off === 0 ? S.ocupacionHoy : S.ocupacionFutura * (1 - off * .08);
+    for (const p of CFG.personal) {
+      if (!(p.dias || [0,1,2,3,4,5,6]).includes(dow)) continue;
+      let t = open;
+      while (t < close) {
+        if (r() < occ) {
+          const s = pickW(r, CFG.servicios); const dur = Math.ceil(s.duracion / STEP) * STEP;
+          if (t + dur > close) break;
+          const futuro = off > 0 || (off === 0 && t > nm);
+          const paso = !futuro && r() < S.probClienteDePaso;
+          const cli = paso ? null : CFG.clientes[Math.floor(r() * CFG.clientes.length)];
+          let estado = 'completada';
+          if (off > 0) estado = 'confirmada';
+          else if (off === 0) estado = t + dur <= nm ? 'completada' : t <= nm ? 'en_curso' : 'confirmada';
+          if (estado === 'completada' && r() < S.probNoAsistio && !paso) estado = 'no_asistio';
+          const c = { id: uid('ct'), fecha, inicio: fromMin(t), duracion: dur, personalId: p.id, servicios: [s.id], clienteId: cli ? cli.id : null, clienteNombre: cli ? cli.nombre : 'Cliente sin cita', estado, origen: paso ? 'walk_in' : pickW(r, origenes).id };
+          if (estado === 'completada') vender(c, r());
+          citas.push(c); t += dur;
+        } else t += STEP * 2;
+      }
+    }
+  }
+  const egresos = nm > toMin('10:30') && horarioDe(hoy) ? [{ id: uid('eg'), fecha: hoy, hora: '10:20', concepto: 'Botellones de agua (2)', monto: 5 }] : [];
+  return {
+    generado: hoy, citas, ventas, egresos,
+    clientesExtra: [],
+    stock: Object.fromEntries(CFG.productos.map(p => [p.id, p.stock])),
+    caja: { [hoy]: { abierta: true, fondo: (CFG.caja || {}).fondoInicial || 0, cierre: null } },
+    miTelefono: ''
+  };
+}
+
+/* ---------- Estado ---------- */
+const KEY = 'appmini-demo:' + CFG.id;
+function cargar() {
+  try { const raw = localStorage.getItem(KEY); if (raw) { const s = JSON.parse(raw); if (s && s.generado === today()) return s; } } catch (e) {}
+  return generar();
+}
+function reducer(s, a) {
+  switch (a.type) {
+    case 'reset': return { ...generar(), logo: s.logo, poste: s.poste };
+    case 'logo': return { ...s, logo: a.logo };
+    case 'poste': return { ...s, poste: a.v };
+    case 'addCita': return { ...s, citas: [...s.citas, a.cita] };
+    case 'updCita': return { ...s, citas: s.citas.map(c => c.id === a.id ? { ...c, ...a.patch } : c) };
+    case 'addCliente': return { ...s, clientesExtra: [...s.clientesExtra, a.cliente] };
+    case 'setTel': return { ...s, miTelefono: a.tel };
+    case 'venta': {
+      const stock = { ...s.stock };
+      a.venta.items.forEach(i => { if (i.tipo === 'producto') stock[i.id] = Math.max(0, (stock[i.id] || 0) - i.cant); });
+      const citas = a.venta.citaId ? s.citas.map(c => c.id === a.venta.citaId ? { ...c, estado: 'completada', ventaId: a.venta.id } : c) : s.citas;
+      return { ...s, ventas: [...s.ventas, a.venta], stock, citas };
+    }
+    case 'egreso': return { ...s, egresos: [...s.egresos, a.egreso] };
+    case 'stock': return { ...s, stock: { ...s.stock, [a.id]: (s.stock[a.id] || 0) + a.n } };
+    case 'caja': return { ...s, caja: { ...s.caja, [a.fecha]: { ...(s.caja[a.fecha] || { fondo: 0 }), ...a.patch } } };
+    default: return s;
+  }
+}
+const Ctx = React.createContext(null);
+const useApp = () => React.useContext(Ctx);
+
+function useClientes(st) {
+  return useMemo(() => {
+    const base = [...CFG.clientes, ...st.clientesExtra];
+    const map = Object.fromEntries(base.map(c => [c.id, { ...c, visitas: 0, gasto: 0, ultima: null, porPro: {}, proxima: null }]));
+    Object.values(map).forEach(c => { if (c.visitasPrevias != null) { c.visitas = c.visitasPrevias; c.gasto = c.gastoPrevio || 0; } });
+    st.ventas.forEach(v => { const c = map[v.clienteId]; if (!c) return; if (c.visitasPrevias == null || v.fecha >= st.generado) { c.visitas++; c.gasto += v.total; } if (!c.ultima || v.fecha > c.ultima) c.ultima = v.fecha; c.porPro[v.personalId] = (c.porPro[v.personalId] || 0) + 1; });
+    const hoy = today();
+    st.citas.forEach(ct => { const c = map[ct.clienteId]; if (!c || ct.estado !== 'confirmada' || ct.fecha < hoy) return; const k = ct.fecha + ct.inicio; if (!c.proxima || k < c.proxima.k) c.proxima = { k, cita: ct }; });
+    const N = (CFG.fidelizacion || {}).visitasParaPremio || 10;
+    Object.values(map).forEach(c => { c.sellosAct = c.sellos != null ? (c.sellos + (c.visitas - (c.visitasPrevias ?? c.visitas))) % N : c.visitas % N; });
+    Object.values(map).forEach(c => { const e = Object.entries(c.porPro).sort((a, b) => b[1] - a[1])[0]; c.preferido = e ? e[0] : null; });
+    return Object.values(map);
+  }, [st.ventas, st.citas, st.clientesExtra]);
+}
+
+/* Disponibilidad */
+function slotsLibres(st, fecha, proId, dur) {
+  const h = horarioDe(fecha); if (!h) return [];
+  const dow = parseYmd(fecha).getDay(); const open = toMin(h[0]), close = toMin(h[1]);
+  const pros = CFG.personal.filter(p => (p.dias || []).includes(dow) && (!proId || p.id === proId));
+  const ocup = {}; pros.forEach(p => ocup[p.id] = st.citas.filter(c => c.fecha === fecha && c.personalId === p.id && activa(c)).map(c => [toMin(c.inicio), toMin(c.inicio) + c.duracion]));
+  const minT = fecha === today() ? nowMin() + ANTICIPA : 0; const out = [];
+  for (let t = open; t + dur <= close; t += STEP) {
+    if (t < minT) continue;
+    const libres = pros.filter(p => ocup[p.id].every(([a, b]) => t + dur <= a || t >= b));
+    if (libres.length) { libres.sort((a, b) => ocup[a.id].length - ocup[b.id].length); out.push({ hora: fromMin(t), personalId: libres[0].id }); }
+  }
+  return out;
+}
+
+/* ---------- Iconos ---------- */
+const P = { home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z', list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', cal: 'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3', cash: 'M3 6h18v12H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 9v.01M18 15v.01', chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2', box: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2' };
+const Icon = ({ n }) => html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=${P[n]} /></svg>`;
+
+/* ---------- Componentes comunes ---------- */
+function Modal({ title, sub, onClose, children }) {
+  useEffect(() => { const k = e => e.key === 'Escape' && onClose(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, []);
+  return html`<div className="scrim" onClick=${e => e.target === e.currentTarget && onClose()}>
+    <div className="modal" role="dialog" aria-modal="true" aria-label=${title}>
+      <div className="modal-h"><div><h2>${title}</h2>${sub && html`<p className="muted small">${sub}</p>`}</div><button className="x" onClick=${onClose} aria-label="Cerrar">×</button></div>
+      ${children}
+    </div></div>`;
+}
+const Chip = ({ estado }) => { const [t, k] = ESTADOS[estado] || [estado, '']; return html`<span className=${'chip ' + k}>${t}</span>`; };
+const Avatar = ({ p, size }) => html`<span className="avatar" style=${{ background: p ? p.color : 'var(--muted)', width: size, height: size }}>${p ? initials(p.nombre) : '?'}</span>`;
+
+function useLogo() { const { st } = useApp(); return st.logo === undefined ? (CFG.marca.logo || null) : st.logo; }
+function Logo({ grande }) {
+  const src = useLogo();
+  if (src) return html`<img className=${grande ? 'hero-logo' : 'logo-img'} src=${src} alt=${'Logo de ' + CFG.negocio.nombre} />`;
+  return html`<span className="logo" style=${grande ? { width: 64, height: 64, fontSize: 24, borderRadius: 14, background: 'var(--accent)', color: '#1a1205' } : null}>${CFG.marca.logoTexto || initials(CFG.negocio.nombre)}</span>`;
+}
+function Poste({ style }) { const { st } = useApp(); if (!TEMA_POSTE || st.poste === false) return null; return html`<span className="pole" style=${style} aria-hidden="true"><i className="cap t"></i><i className="ring"></i><i className="glass"></i><i className="ring"></i><i className="cap b"></i></span>`; }
+
+/* ======================= VISTA CLIENTE ======================= */
+function ClienteApp() {
+  const [tab, setTab] = useState('inicio');
+  const [pre, setPre] = useState([]);
+  const body = useRef(null);
+  const go = (t, svcs) => { if (svcs) setPre(svcs); setTab(t); if (body.current) body.current.scrollTop = 0; };
+  const tabs = [['inicio', 'Inicio', 'home'], mod('servicios') && ['servicios', cap(V.servicios), 'list'], mod('reservas') && ['reservar', 'Reservar', 'cal'], mod('reservas') && ['mis', 'Mis ' + V.citas, 'user']].filter(Boolean);
+  return html`<div className="client-wrap"><div className="phone">
+    <div className="phone-body" ref=${body}>
+      ${tab === 'inicio' && html`<${CInicio} go=${go} />`}
+      ${tab === 'servicios' && html`<${CServicios} go=${go} />`}
+      ${tab === 'reservar' && html`<${CReservar} key=${pre.join()} pre=${pre} go=${go} />`}
+      ${tab === 'mis' && html`<${CMis} go=${go} />`}
+    </div>
+    <nav className="tabs-b" style=${{ gridTemplateColumns: `repeat(${tabs.length}, 1fr)` }}>
+      ${tabs.map(([id, l, ic]) => html`<button key=${id} aria-current=${tab === id ? 'page' : undefined} onClick=${() => go(id, id === 'reservar' ? [] : null)}><${Icon} n=${ic} />${l}</button>`)}
+    </nav>
+  </div></div>`;
+}
+
+function CInicio({ go }) {
+  const { st } = useApp(); const N = CFG.negocio; const hoyH = horarioDe(today());
+  const populares = CFG.servicios.filter(s => s.popular);
+  const abierto = hoyH && nowMin() >= toMin(hoyH[0]) && nowMin() < toMin(hoyH[1]);
+  return html`<div>
+    <div className=${'hero' + (TEMA_POSTE && st.poste !== false ? ' con-poste' : '')}>
+      <${Poste} />
+      <div className="row"><${Logo} grande=${true} /><div style=${{ minWidth: 0 }}><span className="eyebrow" style=${{ color: 'inherit', opacity: .8 }}>${N.ciudad}</span><h1>${N.nombre}</h1></div></div>
+      <p className="muted">${N.eslogan}</p>
+      <div className="row" style=${{ marginTop: 4 }}>
+        ${mod('reservas') && html`<button className="btn" onClick=${() => go('reservar', [])}>Reservar ${V.cita}</button>`}
+        <span className="small" style=${{ opacity: .85 }}>${abierto ? '● Abierto ahora, hasta las ' + hoyH[1] : hoyH ? 'Hoy de ' + hoyH[0] + ' a ' + hoyH[1] : 'Hoy cerrado'}</span>
+      </div>
+    </div>
+    ${populares.length > 0 && html`<div className="c-sec"><span className="eyebrow">Lo más pedido</span>
+      ${populares.map(s => html`<div className="svc" key=${s.id}><div><h3>${s.nombre}</h3><p className="muted small">${s.duracion} min · ${s.descripcion}</p></div>
+        <div style=${{ display: 'grid', gap: 6, justifyItems: 'end' }}><span className="price num">${money(s.precio)}</span>${mod('reservas') && html`<button className="btn sm" onClick=${() => go('reservar', [s.id])}>Reservar</button>`}</div></div>`)}
+    </div>`}
+    <div className="c-sec"><span className="eyebrow">Nuestros ${V.profesionales}</span>
+      ${CFG.personal.map(p => html`<div className="row" key=${p.id}><${Avatar} p=${p} /><div><b>${p.nombre}</b><p className="muted small">${p.especialidad}</p></div></div>`)}
+    </div>
+    ${prox('fidelizacion') && html`<div className="c-sec"><span className="eyebrow">Próximamente</span><p>Tarjeta de cliente frecuente: sellos por cada visita y premios. Muy pronto en esta app.</p></div>`}
+    ${mod('fidelizacion') && CFG.fidelizacion && html`<div className="c-sec"><span className="eyebrow">Tarjeta de cliente frecuente</span>
+      <p>Junta ${CFG.fidelizacion.visitasParaPremio} sellos, uno por visita, y recibes: <b>${CFG.fidelizacion.premio.toLowerCase()}</b>. Se cuenta solo con tu número de celular.</p></div>`}
+    <div className="c-sec"><span className="eyebrow">Horario y ubicación</span>
+      <div className="stack" style=${{ gap: 4 }}>
+        ${[1, 2, 3, 4, 5, 6, 0].map(d => { const h = CFG.horario.dias[String(d)]; return html`<div className="row between small num" key=${d} style=${{ fontWeight: new Date().getDay() === d ? 700 : 400 }}><span>${DOW_L[d]}</span><span>${h ? h[0] + ' – ' + h[1] : 'Cerrado'}</span></div>`; })}
+      </div>
+      <div className="row between"><p className="small" style=${{ minWidth: 0 }}>${N.direccion}</p><a className="btn sm" href=${'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(N.direccion + (N.direccion.includes(N.ciudad || '~') ? '' : ', ' + (N.ciudad || '')))} target="_blank" rel="noopener">Cómo llegar</a></div>
+      <p className="small muted">WhatsApp <span className="num" style=${{ userSelect: 'all' }}>${N.whatsapp}</span> · Teléfono <span className="num">${N.telefono}</span>${N.instagram ? ' · ' + N.instagram : ''}</p>
+    </div>
+  </div>`;
+}
+
+function CServicios({ go }) {
+  const [tab, setTab] = useState('servicios');
+  const { st } = useApp();
+  return html`<div>
+    <div className="c-sec" style=${{ paddingBottom: 10 }}>
+      <h2>${cap(V.servicios)} y precios</h2>
+      <p className="muted small">Precios en dólares, ${CFG.negocio.impuesto && CFG.negocio.impuesto.incluidoEnPrecio ? CFG.negocio.impuesto.nombre + ' incluido' : 'más impuestos'}.</p>
+      ${mod('inventario') && html`<div className="seg" style=${{ marginLeft: 0, justifySelf: 'start' }}>
+        <button aria-pressed=${tab === 'servicios'} onClick=${() => setTab('servicios')}>${cap(V.servicios)}</button>
+        <button aria-pressed=${tab === 'productos'} onClick=${() => setTab('productos')}>Productos</button></div>`}
+    </div>
+    ${tab === 'servicios' ? CFG.categorias.map(cat => html`<div className="c-sec" key=${cat.id}><span className="eyebrow">${cat.nombre}</span><div>
+      ${CFG.servicios.filter(s => s.categoria === cat.id).map(s => html`<div className="svc" key=${s.id}>
+        <div><h3>${s.nombre} ${s.popular && html`<span className="chip brand">Popular</span>`}</h3><p className="muted small">${s.duracion} min · ${s.descripcion}</p></div>
+        <div style=${{ display: 'grid', gap: 6, justifyItems: 'end' }}><span className="price num">${money(s.precio)}</span>${mod('reservas') && html`<button className="btn sm" onClick=${() => go('reservar', [s.id])}>Reservar</button>`}</div>
+      </div>`)}</div></div>`)
+    : html`<div className="c-sec"><span className="eyebrow">De venta en el local</span><div>
+      ${vendibles().map(p => html`<div className="svc" key=${p.id}><div><h3>${p.nombre}</h3><p className="muted small">${(st.stock[p.id] || 0) > 0 ? 'Disponible' : 'Agotado por ahora'}</p></div><span className="price num">${money(p.precio)}</span></div>`)}
+      </div><p className="muted small">Pídelos al pagar tu ${V.cita}; también se pueden separar por WhatsApp.</p></div>`}
+  </div>`;
+}
+
+function CReservar({ pre, go }) {
+  const { st, dispatch, toast } = useApp();
+  const [paso, setPaso] = useState(pre.length ? 1 : 0);
+  const [sel, setSel] = useState(pre);
+  const [pro, setPro] = useState(null);
+  const dias = useMemo(() => { const out = []; for (let i = 0; out.length < 8 && i < 21; i++) { const f = ymd(addDays(new Date(), i)); if (horarioDe(f)) out.push(f); } return out; }, []);
+  const [fecha, setFecha] = useState(null);
+  const [slot, setSlot] = useState(null);
+  const [nombre, setNombre] = useState('');
+  const [tel, setTel] = useState(st.miTelefono || '');
+  const [nota, setNota] = useState('');
+  const [hecho, setHecho] = useState(null);
+  const [tocado, setTocado] = useState(false);
+  const svcs = sel.map(id => svcById[id]);
+  const total = svcs.reduce((a, s) => a + s.precio, 0);
+  const dur = Math.ceil(svcs.reduce((a, s) => a + s.duracion, 0) / STEP) * STEP;
+  const slots = useMemo(() => fecha ? slotsLibres(st, fecha, pro, dur) : [], [fecha, pro, dur, st.citas]);
+  const fechaUsar = fecha || (dias.find(f => slotsLibres(st, f, pro, dur).length) || dias[0]);
+  useEffect(() => { if (paso === 2 && !fecha) setFecha(fechaUsar); }, [paso]);
+  const telLimpio = tel.replace(/\D/g, '');
+  const telOk = /^09\d{8}$/.test(telLimpio);
+  const conocido = useMemo(() => [...CFG.clientes, ...st.clientesExtra].find(c => c.telefono.replace(/\D/g, '') === telLimpio), [telLimpio]);
+  useEffect(() => { if (conocido && !nombre) setNombre(conocido.nombre); }, [conocido]);
+  const toggle = id => setSel(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id]);
+
+  function confirmar() {
+    setTocado(true);
+    if (!telOk || nombre.trim().length < 3) return;
+    let cli = conocido;
+    if (!cli) { cli = { id: uid('cn'), nombre: nombre.trim(), telefono: telLimpio.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3') }; dispatch({ type: 'addCliente', cliente: cli }); }
+    const cita = { id: uid('ct'), fecha, inicio: slot.hora, duracion: dur, personalId: slot.personalId, servicios: sel, clienteId: cli.id, clienteNombre: cli.nombre, estado: 'confirmada', origen: 'online', nota: nota.trim() };
+    dispatch({ type: 'addCita', cita }); dispatch({ type: 'setTel', tel: telLimpio });
+    setHecho(cita); toast(cap(V.cita) + ' reservado');
+  }
+
+  if (hecho) return html`<div className="c-sec" style=${{ justifyItems: 'center', textAlign: 'center', paddingTop: 36 }}>
+    <div className="ok-badge">✓</div><h2>¡Listo, ${shortName(hecho.clienteNombre)}!</h2>
+    <p className="muted">Tu ${V.cita} quedó reservado. Si no puedes venir, cancélalo desde “Mis ${V.citas}”.</p>
+    <div className="sum" style=${{ width: '100%', textAlign: 'left' }}>
+      <div className="row"><span className="muted">Fecha</span><b>${fechaLarga(hecho.fecha)}</b></div>
+      <div className="row"><span className="muted">Hora</span><b className="num">${hecho.inicio}</b></div>
+      <div className="row"><span className="muted">${cap(V.profesional)}</span><b>${staffById[hecho.personalId].nombre}</b></div>
+      <div className="row"><span className="muted">${cap(V.servicios)}</span><b>${svcs.map(s => s.nombre).join(' + ')}</b></div>
+      <div className="row"><span className="muted">A pagar en el local</span><b className="num">${money(total)}</b></div>
+    </div>
+    <p className="small muted">Te esperamos en ${CFG.negocio.direccion}.</p>
+    <button className="btn pri block" onClick=${() => go('mis')}>Ver mis ${V.citas}</button>
+  </div>`;
+
+  const titulos = ['Elige tus ' + V.servicios, 'Elige tu ' + V.profesional, 'Elige día y hora', 'Tus datos'];
+  const puede = [sel.length > 0, true, !!slot, true][paso];
+  return html`<div>
+    <div className="c-sec">
+      <div className="steps">${titulos.map((_, i) => html`<span key=${i} className=${i <= paso ? 'on' : ''}></span>`)}</div>
+      <div className="row between"><h2>${titulos[paso]}</h2><span className="muted small">Paso ${paso + 1} de 4</span></div>
+      ${paso === 0 && CFG.categorias.map(cat => html`<div className="stack" key=${cat.id} style=${{ gap: 8 }}><span className="eyebrow">${cat.nombre}</span>
+        ${CFG.servicios.filter(s => s.categoria === cat.id).map(s => html`<button key=${s.id} className="svc-sel" aria-pressed=${sel.includes(s.id)} onClick=${() => toggle(s.id)}>
+          <span className="check">${sel.includes(s.id) ? '✓' : ''}</span><span><b>${s.nombre}</b><br/><span className="muted small">${s.duracion} min</span></span><b className="num">${money(s.precio)}</b></button>`)}</div>`)}
+      ${paso === 1 && html`<div className="stack" style=${{ gap: 8 }}>
+        <button className="pro" aria-pressed=${pro === null} onClick=${() => { setPro(null); setSlot(null); }}><span className="avatar" style=${{ background: 'var(--surface-2)', color: 'var(--fg)' }}>✦</span><span><b>El primero disponible</b><br/><span className="muted small">Más horarios para elegir</span></span></button>
+        ${CFG.personal.map(p => html`<button key=${p.id} className="pro" aria-pressed=${pro === p.id} onClick=${() => { setPro(p.id); setSlot(null); }}><${Avatar} p=${p} /><span><b>${p.nombre}</b><br/><span className="muted small">${p.especialidad} · atiende ${(p.dias || []).map(d => DOW[d]).join(', ')}</span></span></button>`)}
+      </div>`}
+      ${paso === 2 && html`<div className="stack">
+        <div className="chips-x">${dias.map(f => { const d = parseYmd(f); return html`<button key=${f} className="day" aria-pressed=${fecha === f} onClick=${() => { setFecha(f); setSlot(null); }}><span className="small">${f === today() ? 'Hoy' : DOW[d.getDay()]}</span><b className="num">${d.getDate()}</b><span className="small">${MES[d.getMonth()]}</span></button>`; })}</div>
+        ${fecha && (slots.length ? html`<div className="slots">${slots.map(s => html`<button key=${s.hora} className="slot num" aria-pressed=${slot && slot.hora === s.hora} onClick=${() => setSlot(s)}>${s.hora}</button>`)}</div>`
+          : html`<p className="muted">No quedan horarios libres ese día${pro ? ' con ' + proName(pro) : ''}. Prueba otro día${pro ? ' u otro ' + V.profesional : ''}.</p>`)}
+        ${slot && html`<p className="small">Te atiende <b>${staffById[slot.personalId].nombre}</b> · ${dur} min aprox.</p>`}
+      </div>`}
+      ${paso === 3 && html`<div className="stack">
+        <div className="field"><label for="c-tel">Celular</label><input id="c-tel" className="input num" inputMode="tel" placeholder="09XXXXXXXX" value=${tel} onInput=${e => setTel(e.target.value)} />
+          ${tocado && !telOk && html`<span className="err">Escribe un celular ecuatoriano de 10 dígitos que empiece con 09.</span>`}
+          ${conocido && html`<span className="small" style=${{ color: 'var(--ok)' }}>Te encontramos: ${conocido.nombre}</span>`}</div>
+        <div className="field"><label for="c-nom">Nombre y apellido</label><input id="c-nom" className="input" value=${nombre} onInput=${e => setNombre(e.target.value)} />
+          ${tocado && nombre.trim().length < 3 && html`<span className="err">Escribe tu nombre para saber a quién esperamos.</span>`}</div>
+        <div className="field"><label for="c-nota">Nota para tu ${V.profesional} (opcional)</label><textarea id="c-nota" className="input" rows="2" placeholder="Ej.: fade medio, dejar largo arriba" value=${nota} onInput=${e => setNota(e.target.value)}></textarea></div>
+        <div className="sum">
+          <div className="row"><span className="muted">${fechaLarga(fecha)}</span><b className="num">${slot.hora}</b></div>
+          ${svcs.map(s => html`<div className="row" key=${s.id}><span>${s.nombre}</span><span className="num">${money(s.precio)}</span></div>`)}
+          <div className="row" style=${{ borderTop: '1px solid var(--line)', paddingTop: 6 }}><b>Total a pagar en el local</b><b className="num">${money(total)}</b></div>
+        </div>
+      </div>`}
+    </div>
+    <div className="footer-cta">
+      ${paso > 0 && html`<button className="btn ghost" onClick=${() => setPaso(paso - 1)}>Atrás</button>`}
+      <span className="small muted" style=${{ flex: 1 }}>${sel.length ? sel.length + ' ' + (sel.length === 1 ? V.servicio : V.servicios) + ' · ' : ''}<b className="num" style=${{ color: 'var(--fg)' }}>${money(total)}</b></span>
+      ${paso < 3 ? html`<button className="btn pri" disabled=${!puede} onClick=${() => setPaso(paso + 1)}>Continuar</button>`
+        : html`<button className="btn pri" onClick=${confirmar}>Confirmar ${V.cita}</button>`}
+    </div>
+  </div>`;
+}
+
+const EJ = [...CFG.clientes].sort((a, b) => (b.visitasPrevias || 0) - (a.visitasPrevias || 0))[0];
+function CMis({ go }) {
+  const { st, dispatch, toast } = useApp();
+  const [tel, setTel] = useState(st.miTelefono);
+  const limpio = (st.miTelefono || '').replace(/\D/g, '');
+  const cli = [...CFG.clientes, ...st.clientesExtra].find(c => c.telefono.replace(/\D/g, '') === limpio);
+  const clientes = useClientes(st);
+  const info = cli && clientes.find(c => c.id === cli.id);
+  const hoy = today();
+  const prox = cli ? st.citas.filter(c => c.clienteId === cli.id && c.fecha >= hoy && (c.estado === 'confirmada' || c.estado === 'en_curso')).sort((a, b) => (a.fecha + a.inicio).localeCompare(b.fecha + b.inicio)) : [];
+  const hist = cli ? st.ventas.filter(v => v.clienteId === cli.id).sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 5) : [];
+  if (!cli) return html`<div className="c-sec">
+    <h2>Mis ${V.citas}</h2><p className="muted">Escribe el celular con el que reservaste.</p>
+    <div className="field"><label for="m-tel">Celular</label><input id="m-tel" className="input num" inputMode="tel" placeholder="09XXXXXXXX" value=${tel} onInput=${e => setTel(e.target.value)} /></div>
+    <button className="btn pri" onClick=${() => dispatch({ type: 'setTel', tel: tel.replace(/\D/g, '') })}>Ver mis ${V.citas}</button>
+    ${limpio && html`<p className="err">No hay ${V.citas} con ese número. ¿Primera vez? Reserva y quedas registrado.</p>`}
+    ${EJ && html`<p className="small muted">Para probar la demo puedes usar <button className="linkbtn" onClick=${() => { const t = EJ.telefono.replace(/\D/g, ''); setTel(t); dispatch({ type: 'setTel', tel: t }); }}>${EJ.telefono}</button> (${EJ.nombre}, cliente frecuente).</p>`}
+  </div>`;
+  const F = CFG.fidelizacion; const sel = info ? info.sellosAct : 0;
+  return html`<div>
+    <div className="c-sec"><div className="row between"><h2>Hola, ${shortName(cli.nombre)}</h2><button className="linkbtn" onClick=${() => { dispatch({ type: 'setTel', tel: '' }); setTel(''); }}>No soy yo</button></div>
+      ${mod('fidelizacion') && F && html`<div className="sum"><div className="row"><b>Cliente frecuente</b><span className="num">${sel} de ${F.visitasParaPremio} sellos</span></div>
+        <div className="progress"><i style=${{ width: sel / F.visitasParaPremio * 100 + '%' }}></i></div>
+        <span className="small muted">Te faltan ${F.visitasParaPremio - sel} para tu premio: ${F.premio.toLowerCase()}.</span></div>`}
+    </div>
+    <div className="c-sec"><span className="eyebrow">Próximos ${V.citas}</span>
+      ${prox.length === 0 ? html`<p className="muted">No tienes ${V.citas} pendientes.</p>` : prox.map(c => html`<div key=${c.id} className="sum">
+        <div className="row"><b>${fechaLarga(c.fecha)}</b><b className="num">${c.inicio}</b></div>
+        <span className="small">${c.servicios.map(id => svcById[id].nombre).join(' + ')} · con ${staffById[c.personalId].nombre}</span>
+        ${c.estado === 'confirmada' && html`<div className="row" style=${{ justifyContent: 'flex-end' }}><button className="btn sm danger" onClick=${() => { dispatch({ type: 'updCita', id: c.id, patch: { estado: 'cancelada' } }); toast(cap(V.cita) + ' cancelado'); }}>Cancelar ${V.cita}</button></div>`}
+      </div>`)}
+      <button className="btn pri" onClick=${() => go('reservar', [])}>Reservar otro ${V.cita}</button>
+    </div>
+    ${hist.length > 0 && html`<div className="c-sec"><span className="eyebrow">Últimas visitas</span>
+      ${hist.map(v => html`<div className="row between small" key=${v.id}><span>${fechaCorta(v.fecha)} · ${v.items.map(i => i.nombre).join(', ')}</span><span className="num">${money(v.total)}</span></div>`)}</div>`}
+  </div>`;
+}
+
+/* ======================= PANEL ADMIN ======================= */
+const SECCIONES = [['resumen', 'Resumen', 'grid', true], ['agenda', 'Agenda', 'cal', 'reservas'], ['clientes', 'Clientes', 'users', 'clientes'], ['caja', 'Caja', 'cash', 'pagos_caja'], ['reportes', 'Reportes', 'chart', 'reportes'], ['inventario', 'Inventario', 'box', 'inventario'], ['ajustes', 'Logo y marca', 'grid', true]].filter(s => s[3] === true || mod(s[3]));
+
+const PROX = [['reportes', 'Reportes', 'chart', 'reportes'], ['inventario', 'Inventario', 'box', 'inventario'], ['fidelizacion', 'Tarjeta de sellos', 'user', 'fidelizacion'], ['notificaciones', 'Recordatorios WhatsApp', 'clock', 'notificaciones']].filter(x => prox(x[3]));
+const ROL_L = { dueno: 'Dueño', recepcion: 'Recepción', profesional: cap(V.profesional) };
+const PERFILES = [...(CFG.usuarios && CFG.usuarios.length ? CFG.usuarios : [{ nombre: CFG.personal[0].nombre, rol: 'dueno' }]).map((u, i) => ({ key: 'u' + i, nombre: u.nombre, rol: u.rol })),
+  ...CFG.personal.filter(p => !(CFG.usuarios || []).some(u => u.nombre === p.nombre)).map(p => ({ key: 'p:' + p.id, nombre: p.nombre, rol: 'profesional', personalId: p.id }))];
+const PERMISOS = Object.assign({ dueno: SECCIONES.map(s => s[0]), recepcion: ['resumen', 'agenda', 'clientes', 'caja', 'inventario'], profesional: ['agenda', 'clientes'] }, CFG.permisosSecciones || {});
+const PerfilCtx = React.createContext(PERFILES[0]);
+const puedeVer = (perfil, sec) => (PERMISOS[perfil.rol] || []).includes(sec);
+
+function AdminApp({ sec: secPedida, setSec }) {
+  const [cobrar, setCobrar] = useState(null);
+  const [detalle, setDetalle] = useState(null);
+  const [pk, setPk] = useState(PERFILES[0].key);
+  const perfil = PERFILES.find(x => x.key === pk);
+  const permitidas = SECCIONES.filter(s => puedeVer(perfil, s[0]));
+  const sec = permitidas.some(s => s[0] === secPedida) ? secPedida : permitidas[0][0];
+  const View = { resumen: AResumen, agenda: AAgenda, clientes: AClientes, caja: ACaja, reportes: AReportes, inventario: AInventario, ajustes: AAjustes }[sec] || AResumen;
+  return html`<div>
+    <${PerfilCtx.Provider} value=${perfil}>
+    <nav className="mobile-tabs">${permitidas.map(([id, l]) => html`<button key=${id} aria-current=${sec === id ? 'page' : undefined} onClick=${() => setSec(id)}>${l}</button>`)}</nav>
+    <div className="admin">
+      <aside className="side">
+        <div className="who"><label className="eyebrow" for="perfil">Entrar como</label><select id="perfil" className="input" value=${pk} onChange=${e => setPk(e.target.value)}>${PERFILES.map(x => html`<option key=${x.key} value=${x.key}>${x.nombre} (${ROL_L[x.rol]})</option>`)}</select><span className="small muted">${perfil.rol === 'dueno' ? 'Acceso total' : perfil.rol === 'recepcion' ? 'Sin reportes financieros' : 'Solo su agenda y clientes'}</span></div>
+        ${permitidas.map(([id, l, ic]) => html`<button key=${id} aria-current=${sec === id ? 'page' : undefined} onClick=${() => setSec(id)}><${Icon} n=${ic} />${l}</button>`)}
+        ${perfil.rol === 'dueno' && PROX.length > 0 && html`<span className="eyebrow" style=${{ padding: '14px 12px 4px' }}>Fase 2 · próximamente</span>${PROX.map(([id, l, ic]) => html`<button key=${id} disabled style=${{ opacity: .55, cursor: 'default' }}><${Icon} n=${ic} />${l}</button>`)}`}
+      </aside>
+      <main className="main"><${View} setSec=${setSec} onCobrar=${setCobrar} onDetalle=${setDetalle} /></main>
+    </div>
+    ${detalle && html`<${DetalleCita} id=${detalle} onClose=${() => setDetalle(null)} onCobrar=${c => { setDetalle(null); setCobrar(c); }} />`}
+    ${cobrar && html`<${Cobro} cita=${cobrar.cita} onClose=${() => setCobrar(null)} />`}
+    </${PerfilCtx.Provider}>
+  </div>`;
+}
+
+function statsDia(st, fecha) {
+  const v = st.ventas.filter(x => x.fecha === fecha); const c = st.citas.filter(x => x.fecha === fecha);
+  const ingresos = v.reduce((a, x) => a + x.total, 0);
+  const h = horarioDe(fecha); let cap = 0, usado = 0;
+  if (h) { const dow = parseYmd(fecha).getDay(); const mins = toMin(h[1]) - toMin(h[0]); cap = CFG.personal.filter(p => (p.dias || []).includes(dow)).length * mins; usado = c.filter(activa).reduce((a, x) => a + x.duracion, 0); }
+  return { ventas: v, citas: c, ingresos, ticket: v.length ? ingresos / v.length : 0, ocupacion: cap ? usado / cap : 0 };
+}
+
+function AResumen({ setSec, onDetalle }) {
+  const { st } = useApp(); const perfil = React.useContext(PerfilCtx); const [comp, setComp] = useState(false);
+  const canalHoy = k => st.citas.filter(c => c.fecha === today() && activa(c) && c.origen === k).length; const hoy = today(); const s = statsDia(st, hoy);
+  const ayer = useMemo(() => { const f = ymd(addDays(new Date(), -7)); const lim = fromMin(nowMin()); const v = st.ventas.filter(x => x.fecha === f && x.hora <= lim); return { ingresos: v.reduce((a, x) => a + x.total, 0) }; }, [st.ventas]);
+  const pend = s.citas.filter(c => c.estado === 'confirmada' || c.estado === 'en_curso').sort((a, b) => a.inicio.localeCompare(b.inicio));
+  const bajos = mod('inventario') ? CFG.productos.filter(p => (st.stock[p.id] || 0) <= p.stockMinimo) : [];
+  const nuevasApp = st.citas.filter(c => c.origen === 'online' && c.fecha >= hoy && c.estado === 'confirmada').length;
+  const delta = ayer.ingresos ? (s.ingresos - ayer.ingresos) / ayer.ingresos : 0;
+  return html`<div className="stack" style=${{ gap: 18 }}>
+    <div className="row between"><div><span className="eyebrow">${fechaLarga(hoy)}</span><h1>Buen día, ${shortName(perfil.nombre)}</h1></div>${ENLACE && html`<button className="btn acc" onClick=${() => setComp(true)}>Enlace de reserva y QR</button>`}</div>
+    ${comp && html`<${Compartir} onClose=${() => setComp(false)} />`}
+    ${!horarioDe(hoy) && html`<div className="card"><b>Hoy el local está cerrado.</b> <span className="muted">Revisa la agenda de los próximos días o los reportes.</span></div>`}
+    <div className="kpis">
+      <div className="kpi"><span className="eyebrow">Ingresos de hoy</span><span className="v">${money(s.ingresos)}</span><span className="small muted">${ayer.ingresos ? html`<span style=${{ color: delta >= 0 ? 'var(--ok)' : 'var(--bad)' }}>${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta * 100).toFixed(0)}%</span> vs. mismo día y hora, semana pasada` : 'Sin comparación'}</span></div>
+      <div className="kpi"><span className="eyebrow">${cap(V.citas)} de hoy</span><span className="v">${s.citas.filter(activa).length}</span><span className="small muted">${s.citas.filter(c => c.estado === 'completada').length} atendidos · ${pend.length} por atender</span></div>
+      <div className="kpi"><span className="eyebrow">Ticket promedio</span><span className="v">${money(s.ticket)}</span><span className="small muted">${s.ventas.length} cobros</span></div>
+      <div className="kpi"><span className="eyebrow">Ocupación</span><span className="v">${Math.round(s.ocupacion * 100)}%</span><div className="bar-h"><i style=${{ width: Math.min(100, s.ocupacion * 100) + '%' }}></i></div></div>
+    </div>
+    <div className="grid2">
+      <div className="card"><div className="row between" style=${{ marginBottom: 8 }}><h3>Por atender hoy</h3><button className="btn sm" onClick=${() => setSec('agenda')}>Abrir agenda</button></div>
+        ${pend.length === 0 ? html`<p className="muted">No quedan ${V.citas} pendientes hoy.</p>` : pend.slice(0, 7).map(c => html`<div className="list-row click" key=${c.id} style=${{ cursor: 'pointer' }} onClick=${() => onDetalle(c.id)}>
+          <b className="num">${c.inicio}</b><span style=${{ minWidth: 0 }}><b>${c.clienteNombre}</b><br/><span className="small muted">${c.servicios.map(id => svcById[id].nombre).join(' + ')} · ${proName(c.personalId)}</span></span><${Chip} estado=${c.estado} /></div>`)}
+      </div>
+      <div className="stack">
+        <div className="card"><h3>Avisos</h3>
+          <div className="stack" style=${{ gap: 8 }}>
+            <div className="row"><span className="chip brand">Hoy</span><span>${canalHoy('online')} ${V.citas} reservados por la app y ${canalHoy('whatsapp')} cargados desde WhatsApp.</span></div>
+            ${nuevasApp > 0 && html`<div className="row"><span className="chip brand">App</span><span>${nuevasApp} ${V.citas} reservados en línea están por venir.</span></div>`}
+            ${bajos.map(p => html`<div className="row" key=${p.id}><span className="chip warn">Stock bajo</span><span>${p.nombre}: quedan ${st.stock[p.id]}.</span></div>`)}
+            ${mod('pagos_caja') && st.caja[hoy] && !st.caja[hoy].cierre && horarioDe(hoy) && html`<div className="row"><span className="chip">Caja</span><span>Caja abierta con fondo de ${money(st.caja[hoy].fondo)}.</span></div>`}
+          </div></div>
+        <div className="card"><h3>Hoy por ${V.profesional}</h3>
+          ${CFG.personal.map(p => { const v = s.ventas.filter(x => x.personalId === p.id); const tot = v.reduce((a, x) => a + x.total, 0); return html`<div className="list-row" key=${p.id}><${Avatar} p=${p} size=${30} /><span>${p.nombre}<br/><span className="small muted">${v.length} atendidos</span></span><b className="num">${money(tot)}</b></div>`; })}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+const PXM = 1.75;
+function AAgenda({ onDetalle }) {
+  const { st } = useApp();
+  const [fecha, setFecha] = useState(today());
+  const [nueva, setNueva] = useState(false);
+  const h = horarioDe(fecha); const dow = parseYmd(fecha).getDay();
+  const perfil = React.useContext(PerfilCtx);
+  const pros = CFG.personal.filter(p => (p.dias || []).includes(dow) && (!perfil.personalId || p.id === perfil.personalId));
+  const open = h ? toMin(h[0]) : 0, close = h ? toMin(h[1]) : 0;
+  const citas = st.citas.filter(c => c.fecha === fecha);
+  const nm = nowMin();
+  const lines = []; for (let t = Math.ceil(open / 30) * 30; t <= close; t += 30) lines.push(t);
+  return html`<div className="stack">
+    <div className="row between">
+      <div><span className="eyebrow">Agenda</span><h1>${fechaLarga(fecha)}</h1></div>
+      <div className="row">
+        <button className="btn sm" onClick=${() => setFecha(ymd(addDays(parseYmd(fecha), -1)))} aria-label="Día anterior">‹</button>
+        <button className="btn sm" onClick=${() => setFecha(today())}>Hoy</button>
+        <button className="btn sm" onClick=${() => setFecha(ymd(addDays(parseYmd(fecha), 1)))} aria-label="Día siguiente">›</button>
+        ${h && perfil.rol !== 'profesional' && html`<button className="btn pri sm" onClick=${() => setNueva(true)}>+ ${cap(V.cita)} manual (WhatsApp)</button>`}
+      </div>
+    </div>
+    <div className="legend">${Object.entries(ORIGEN).map(([k, l]) => html`<span key=${k}>${l}: ${citas.filter(c => c.origen === k && activa(c)).length}</span>`)}<span>Total activos: ${citas.filter(activa).length}</span>${fecha === today() && relojDemo() && html`<span>Hora simulada de la demo: ${fromMin(nowMin())}</span>`}</div>
+    ${!h ? html`<div className="card"><b>Cerrado este día.</b></div>` : html`<div className="ag-wrap"><div className="ag" style=${{ gridTemplateColumns: `52px repeat(${pros.length}, minmax(150px, 1fr))` }}>
+      <div className="ag-head" style=${{ borderLeft: 0 }}></div>
+      ${pros.map(p => html`<div className="ag-head" key=${p.id}><${Avatar} p=${p} size=${26} /><span style=${{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>${proName(p.id)}</span></div>`)}
+      <div className="ag-hours" style=${{ height: (close - open) * PXM }}>${lines.filter(t => t % 60 === 0).map(t => html`<span key=${t} style=${{ top: (t - open) * PXM, transform: t === open ? 'none' : undefined }}>${fromMin(t)}</span>`)}</div>
+      ${pros.map(p => html`<div className="ag-col" key=${p.id} style=${{ height: (close - open) * PXM }}>
+        ${lines.map(t => html`<div key=${t} className=${'ag-line' + (t % 60 === 0 ? ' h' : '')} style=${{ top: (t - open) * PXM }}></div>`)}
+        ${fecha === today() && nm > open && nm < close && html`<div className="now-line" style=${{ top: (nm - open) * PXM }}></div>`}
+        ${citas.filter(c => c.personalId === p.id).map(c => { const t = toMin(c.inicio) - open; return html`<button key=${c.id} className=${'appt st-' + c.estado} onClick=${() => onDetalle(c.id)}
+          style=${{ top: t * PXM + 1, height: c.duracion * PXM - 2, background: `color-mix(in srgb, ${p.color} 16%, var(--surface))`, borderLeftColor: p.color, color: 'var(--fg)' }}>
+          <b>${c.inicio} ${c.clienteNombre}${c.origen === 'whatsapp' ? ' · WhatsApp' : ''}</b><span>${c.servicios.map(id => svcById[id].nombre).join(' + ')}</span>${c.duracion >= 40 && html`<span>${ESTADOS[c.estado][0]} · ${ORIGEN[c.origen]}</span>`}</button>`; })}
+      </div>`)}
+    </div></div>`}
+    ${nueva && html`<${NuevaCita} fecha=${fecha} onClose=${() => setNueva(false)} />`}
+  </div>`;
+}
+
+function NuevaCita({ fecha, onClose }) {
+  const { st, dispatch, toast } = useApp();
+  const todos = [...CFG.clientes, ...st.clientesExtra];
+  const [cli, setCli] = useState(''); const [svc, setSvc] = useState(CFG.servicios[0].id); const [pro, setPro] = useState('');
+  const [canal, setCanal] = useState('whatsapp'); const [nNom, setNNom] = useState(''); const [nTel, setNTel] = useState(''); const [tocado, setTocado] = useState(false);
+  const dur = Math.ceil(svcById[svc].duracion / STEP) * STEP;
+  const slots = slotsLibres(st, fecha, pro || null, dur);
+  const [hora, setHora] = useState('');
+  const s = slots.find(x => x.hora === hora) || null;
+  const telL = nTel.replace(/\D/g, ''); const nuevoOk = /^09\d{8}$/.test(telL) && nNom.trim().length >= 3;
+  function guardar() {
+    setTocado(true); if (!s) return;
+    let c = todos.find(x => x.id === cli);
+    if (cli === 'nuevo') { if (!nuevoOk) return; c = { id: uid('cn'), nombre: nNom.trim(), telefono: telL.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3') }; dispatch({ type: 'addCliente', cliente: c }); }
+    dispatch({ type: 'addCita', cita: { id: uid('ct'), fecha, inicio: s.hora, duracion: dur, personalId: s.personalId, servicios: [svc], clienteId: c ? c.id : null, clienteNombre: c ? c.nombre : 'Cliente sin cita', estado: 'confirmada', origen: canal } });
+    toast(cap(V.cita) + ' agendado a las ' + s.hora + ' · vía ' + ORIGEN[canal]); onClose();
+  }
+  return html`<${Modal} title=${'Nuevo ' + V.cita + ' manual'} sub=${fechaLarga(fecha) + ' · para clientes que escriben o llaman'} onClose=${onClose}>
+    <div className="stack" style=${{ gap: 6 }}><span className="eyebrow">¿Por dónde lo pidió?</span><div className="pay">${[['whatsapp', 'WhatsApp'], ['telefono', 'Llamada'], ['recepcion', 'En el local']].map(([k, l]) => html`<button key=${k} aria-pressed=${canal === k} onClick=${() => setCanal(k)}>${l}</button>`)}</div></div>
+    <div className="field"><label for="n-cli">Cliente</label><select id="n-cli" className="input" value=${cli} onChange=${e => setCli(e.target.value)}><option value="">Sin registrar (solo el turno)</option><option value="nuevo">+ Cliente nuevo</option>${todos.map(c => html`<option key=${c.id} value=${c.id}>${c.nombre} · ${c.telefono}</option>`)}</select></div>
+    ${cli === 'nuevo' && html`<div className="row" style=${{ alignItems: 'start' }}><div className="field" style=${{ flex: '1 1 160px' }}><label for="n-nom">Nombre</label><input id="n-nom" className="input" value=${nNom} onInput=${e => setNNom(e.target.value)} /></div>
+      <div className="field" style=${{ flex: '1 1 140px' }}><label for="n-tel">Celular</label><input id="n-tel" className="input num" inputMode="tel" placeholder="09XXXXXXXX" value=${nTel} onInput=${e => setNTel(e.target.value)} /></div></div>
+      ${tocado && !nuevoOk && html`<span className="err">Escribe nombre y un celular de 10 dígitos que empiece con 09.</span>`}`}
+    <div className="field"><label for="n-svc">${cap(V.servicio)}</label><select id="n-svc" className="input" value=${svc} onChange=${e => { setSvc(e.target.value); setHora(''); }}>${CFG.servicios.map(x => html`<option key=${x.id} value=${x.id}>${x.nombre} · ${money(x.precio)} · ${x.duracion} min</option>`)}</select></div>
+    <div className="field"><label for="n-pro">${cap(V.profesional)}</label><select id="n-pro" className="input" value=${pro} onChange=${e => { setPro(e.target.value); setHora(''); }}><option value="">El primero disponible</option>${CFG.personal.map(p => html`<option key=${p.id} value=${p.id}>${p.nombre}</option>`)}</select></div>
+    <div className="field"><label for="n-hora">Hora</label>${slots.length ? html`<select id="n-hora" className="input num" value=${hora} onChange=${e => setHora(e.target.value)}><option value="">Elige una hora libre</option>${slots.map(x => html`<option key=${x.hora} value=${x.hora}>${x.hora} · ${proName(x.personalId)}</option>`)}</select>` : html`<p className="muted">No hay horas libres para esta combinación.</p>`}</div>
+    ${canal === 'whatsapp' && html`<p className="small muted">Consejo: al confirmarle por WhatsApp, envíale también el enlace de reserva para que la próxima vez agende solo.</p>`}
+    <div className="row" style=${{ justifyContent: 'flex-end' }}><button className="btn ghost" onClick=${onClose}>Cancelar</button><button className="btn pri" disabled=${!s} onClick=${guardar}>Agendar</button></div>
+  </${Modal}>`;
+}
+
+const ENLACE = CFG.enlaceReserva || (/^https?:/.test(location.protocol) && !/claude\.ai|claudeusercontent/.test(location.host) ? location.origin + location.pathname + '#cliente' : '');
+const fillMsg = t => t.replace('{cita}', V.cita).replace('{negocio}', CFG.negocio.nombre).replace('{enlace}', ENLACE);
+const MENSAJES = [
+  ['respuesta', 'Respuesta rápida', 'Para quien escribe pidiendo turno', fillMsg(CFG.respuestaWhatsApp || '¡Hola! Gracias por escribir a {negocio}. Agenda tu {cita} aquí, eliges hora y queda confirmado al instante: {enlace}')],
+  ['difusion', 'Difusión', 'Para estados, listas y la bio de Instagram', fillMsg(CFG.mensajeWhatsApp || 'Ya puedes reservar tu {cita} en {negocio} desde el celular: {enlace}')]];
+function QR({ texto }) {
+  const svg = useMemo(() => { try { if (!window.qrcode) return null; const q = window.qrcode(0, 'M'); q.addData(texto); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { return null; } }, [texto]);
+  if (!svg) return null;
+  return html`<div style=${{ width: 150, maxWidth: '100%', background: '#fff', borderRadius: 8, padding: 4, flex: 'none' }} role="img" aria-label="Código QR del enlace de reserva" dangerouslySetInnerHTML=${{ __html: svg }}></div>`;
+}
+function Compartir({ onClose }) {
+  const { toast } = useApp(); const ref = useRef(null); const [t, setT] = useState('respuesta');
+  const M = MENSAJES.find(x => x[0] === t); const texto = M[3];
+  const copiar = (txt, ok) => { const sel = () => { if (ref.current) { ref.current.focus(); ref.current.select(); } toast('Selecciona el texto y cópialo'); };
+    try { navigator.clipboard.writeText(txt).then(() => toast(ok), sel); } catch (e) { sel(); } };
+  return html`<${Modal} title="Enlace de reserva" sub="Los clientes eligen barbero y hora solos; el turno cae directo en la agenda" onClose=${onClose}>
+    <div className="row" style=${{ alignItems: 'center', flexWrap: 'nowrap' }}><${QR} texto=${ENLACE} />
+      <div className="stack" style=${{ gap: 6, minWidth: 0 }}><span className="small muted">Imprime el QR para el espejo o la caja.</span><span className="num small" style=${{ wordBreak: 'break-all', userSelect: 'all' }}>${ENLACE}</span><button className="btn sm" style=${{ justifySelf: 'start' }} onClick=${() => copiar(ENLACE, 'Enlace copiado')}>Copiar enlace</button></div></div>
+    <div className="seg" style=${{ marginLeft: 0, justifySelf: 'start' }}>${MENSAJES.map(m => html`<button key=${m[0]} aria-pressed=${t === m[0]} onClick=${() => setT(m[0])}>${m[1]}</button>`)}</div>
+    <div className="field"><label for="wa-msg">${M[2]}</label><textarea id="wa-msg" ref=${ref} className="input" rows="4" readOnly value=${texto}></textarea></div>
+    <div className="row" style=${{ justifyContent: 'flex-end' }}>
+      <button className="btn" onClick=${() => copiar(texto, t === 'respuesta' ? 'Respuesta copiada: pégala en el chat' : 'Mensaje copiado')}>${t === 'respuesta' ? 'Copiar respuesta' : 'Copiar mensaje'}</button>
+      <a className="btn pri" href=${'https://wa.me/?text=' + encodeURIComponent(texto)} target="_blank" rel="noopener">Abrir WhatsApp</a>
+    </div>
+  </${Modal}>`;
+}
+
+function DetalleCita({ id, onClose, onCobrar }) {
+  const { st, dispatch, toast } = useApp(); const perfil = React.useContext(PerfilCtx);
+  const c = st.citas.find(x => x.id === id); if (!c) return null;
+  const p = staffById[c.personalId]; const venta = c.ventaId && st.ventas.find(v => v.id === c.ventaId);
+  const total = c.servicios.reduce((a, s) => a + svcById[s].precio, 0);
+  const cli = [...CFG.clientes, ...st.clientesExtra].find(x => x.id === c.clienteId);
+  const set = (estado, msg) => { dispatch({ type: 'updCita', id, patch: { estado } }); toast(msg); };
+  return html`<${Modal} title=${c.clienteNombre} sub=${fechaLarga(c.fecha) + ' · ' + c.inicio + '–' + fromMin(toMin(c.inicio) + c.duracion)} onClose=${onClose}>
+    <div className="row"><${Chip} estado=${c.estado} /><span className="chip">${ORIGEN[c.origen]}</span></div>
+    <div className="sum">
+      <div className="row"><span className="muted">${cap(V.profesional)}</span><b>${p.nombre}</b></div>
+      ${c.servicios.map(s => html`<div className="row" key=${s}><span>${svcById[s].nombre}</span><span className="num">${money(svcById[s].precio)}</span></div>`)}
+      ${cli && html`<div className="row"><span className="muted">Celular</span><span className="num">${cli.telefono}</span></div>`}
+      ${cli && cli.notas && html`<div className="small"><b>Nota del cliente:</b> ${cli.notas}</div>`}
+      ${c.nota && html`<div className="small"><b>Pedido en la reserva:</b> ${c.nota}</div>`}
+      ${venta && html`<div className="row" style=${{ borderTop: '1px solid var(--line)', paddingTop: 6 }}><span>Cobrado (${payById[venta.metodo].nombre})</span><b className="num">${money(venta.total)}</b></div>`}
+    </div>
+    <div className="row" style=${{ justifyContent: 'flex-end' }}>
+      ${c.estado === 'confirmada' && html`<button className="btn danger sm" onClick=${() => set('no_asistio', 'Marcado como no asistió')}>No asistió</button>`}
+      ${c.estado === 'confirmada' && html`<button className="btn sm" onClick=${() => set('cancelada', cap(V.cita) + ' cancelado')}>Cancelar</button>`}
+      ${c.estado === 'confirmada' && html`<button className="btn sm" onClick=${() => set('en_curso', 'Atención iniciada')}>Iniciar atención</button>`}
+      ${(c.estado === 'confirmada' || c.estado === 'en_curso') && mod('pagos_caja') && puedeVer(perfil, 'caja') && html`<button className="btn pri sm" onClick=${() => onCobrar({ cita: c })}>Cobrar ${money(total)}</button>`}
+    </div>
+  </${Modal}>`;
+}
+
+function Recibo({ v, onClose }) {
+  const imp = CFG.negocio.impuesto; const base = imp && imp.incluidoEnPrecio ? v.total / (1 + imp.tasa) : v.total;
+  const texto = `${CFG.negocio.nombre}\nRecibo ${v.fecha} ${v.hora}\n` + v.items.map(i => `${i.cant} x ${i.nombre}: ${money(i.precio * i.cant)}`).join('\n') + `\nTotal: ${money(v.total)} (${payById[v.metodo].nombre})\n¡Gracias por tu visita! Reserva tu próximo ${V.cita}: ${CFG.enlaceReserva || ''}`;
+  const cli = [...CFG.clientes].find(c => c.id === v.clienteId);
+  return html`<${Modal} title="Recibo" sub="Comprobante interno, no es factura electrónica" onClose=${onClose}>
+    <div className="sum" style=${{ gap: 8 }}>
+      <div className="row" style=${{ flexWrap: 'nowrap', justifyContent: 'flex-start' }}><${Poste} /><${Logo} /><div><b>${CFG.negocio.nombre}</b><br/><span className="small muted">${CFG.negocio.direccion}</span></div></div>
+      <div className="row small muted"><span>${fechaLarga(v.fecha)} · ${v.hora}</span><span>Atendió ${proName(v.personalId)}</span></div>
+      <span className="small">Cliente: ${v.clienteNombre}</span>
+      ${v.items.map(i => html`<div className="row" key=${i.tipo + i.id}><span>${i.cant > 1 ? i.cant + ' × ' : ''}${i.nombre}</span><span className="num">${money(i.precio * i.cant)}</span></div>`)}
+      ${imp && html`<div className="row small muted"><span>Subtotal sin ${imp.nombre}</span><span className="num">${money(base)}</span></div><div className="row small muted"><span>${imp.nombre} ${Math.round(imp.tasa * 100)}%</span><span className="num">${money(v.total - base)}</span></div>`}
+      <div className="row" style=${{ borderTop: '1px solid var(--line)', paddingTop: 6 }}><b>Total · ${payById[v.metodo].nombre}</b><b className="num">${money(v.total)}</b></div>
+    </div>
+    <div className="row" style=${{ justifyContent: 'flex-end' }}>
+      <a className="btn" href=${'https://wa.me/' + (cli ? '593' + cli.telefono.replace(/\D/g, '').slice(1) : '') + '?text=' + encodeURIComponent(texto)} target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      <button className="btn pri" onClick=${onClose}>Listo</button>
+    </div>
+  </${Modal}>`;
+}
+
+function Cobro({ cita, onClose }) {
+  const { st, dispatch, toast } = useApp();
+  const ini = cita ? cita.servicios.map(id => ({ tipo: 'servicio', id, nombre: svcById[id].nombre, precio: svcById[id].precio, cant: 1 })) : [];
+  const [items, setItems] = useState(ini);
+  const [metodo, setMetodo] = useState(CFG.metodosPago[0].id);
+  const [pro, setPro] = useState(cita ? cita.personalId : CFG.personal[0].id);
+  const [recibido, setRecibido] = useState('');
+  const total = items.reduce((a, i) => a + i.precio * i.cant, 0);
+  const imp = CFG.negocio.impuesto; const base = imp && imp.incluidoEnPrecio ? total / (1 + imp.tasa) : total;
+  const add = (tipo, x) => setItems(its => { const f = its.find(i => i.tipo === tipo && i.id === x.id); if (f) return its.map(i => i === f ? { ...i, cant: i.cant + 1 } : i); return [...its, { tipo, id: x.id, nombre: x.nombre, precio: x.precio, cant: 1 }]; });
+  const chg = (i, d) => setItems(its => its.map(x => x === i ? { ...x, cant: x.cant + d } : x).filter(x => x.cant > 0));
+  const vuelto = Number(recibido) - total;
+  const [recibo, setRecibo] = useState(null);
+  function cobrar() {
+    const now = new Date();
+    const venta = { id: uid('vt'), fecha: today(), hora: fromMin(nowMin()), clienteId: cita ? cita.clienteId : null, clienteNombre: cita ? cita.clienteNombre : 'Cliente sin cita', personalId: pro, items, total, metodo, citaId: cita ? cita.id : null };
+    dispatch({ type: 'venta', venta }); setRecibo(venta);
+    toast('Cobro registrado: ' + money(total) + ' · ' + payById[metodo].nombre);
+  }
+  if (recibo) return html`<${Recibo} v=${recibo} onClose=${onClose} />`;
+  return html`<${Modal} title=${cita ? 'Cobrar a ' + cita.clienteNombre : 'Nueva venta'} sub=${cita ? cita.inicio + ' · ' + staffById[cita.personalId].nombre : 'Venta en mostrador'} onClose=${onClose}>
+    <div className="stack" style=${{ gap: 6 }}><span className="eyebrow">Agregar ${V.servicios}</span><div className="pos-items">${CFG.servicios.map(s => html`<button key=${s.id} className="pos-item" onClick=${() => add('servicio', s)}><b className="small">${s.nombre}</b><span className="num small muted">${money(s.precio)}</span></button>`)}</div></div>
+    ${mod('inventario') && html`<div className="stack" style=${{ gap: 6 }}><span className="eyebrow">Agregar productos</span><div className="pos-items">${vendibles().map(p => html`<button key=${p.id} className="pos-item" disabled=${(st.stock[p.id] || 0) <= (items.find(i => i.id === p.id) || { cant: 0 }).cant} onClick=${() => add('producto', p)}><b className="small">${p.nombre}</b><span className="num small muted">${money(p.precio)} · quedan ${st.stock[p.id]}</span></button>`)}</div></div>`}
+    <div className="sum">
+      ${items.length === 0 && html`<span className="muted">Agrega al menos un ${V.servicio} o producto.</span>`}
+      ${items.map(i => html`<div className="row" key=${i.tipo + i.id}><span style=${{ flex: 1, minWidth: 0 }}>${i.nombre}</span><span className="qty"><button onClick=${() => chg(i, -1)} aria-label="Quitar uno">−</button><span className="num">${i.cant}</span><button onClick=${() => chg(i, 1)} aria-label="Agregar uno">+</button></span><span className="num" style=${{ width: 70, textAlign: 'right' }}>${money(i.precio * i.cant)}</span></div>`)}
+      ${imp && items.length > 0 && html`<div className="row small muted"><span>Subtotal sin ${imp.nombre}</span><span className="num">${money(base)}</span></div><div className="row small muted"><span>${imp.nombre} ${Math.round(imp.tasa * 100)}%</span><span className="num">${money(total - base)}</span></div>`}
+      <div className="row" style=${{ borderTop: '1px solid var(--line)', paddingTop: 6 }}><b>Total</b><b className="num" style=${{ fontSize: 18 }}>${money(total)}</b></div>
+    </div>
+    ${!cita && html`<div className="field"><label for="v-pro">Atendió</label><select id="v-pro" className="input" value=${pro} onChange=${e => setPro(e.target.value)}>${CFG.personal.map(p => html`<option key=${p.id} value=${p.id}>${p.nombre}</option>`)}</select></div>`}
+    <div className="stack" style=${{ gap: 6 }}><span className="eyebrow">Forma de pago</span><div className="pay">${CFG.metodosPago.map(m => html`<button key=${m.id} aria-pressed=${metodo === m.id} onClick=${() => setMetodo(m.id)}>${m.nombre}</button>`)}</div></div>
+    ${metodo === 'efectivo' && html`<div className="row"><div className="field" style=${{ flex: 1 }}><label for="v-rec">Recibido</label><input id="v-rec" className="input num" inputMode="decimal" placeholder=${total.toFixed(2)} value=${recibido} onInput=${e => setRecibido(e.target.value.replace(',', '.'))} /></div>
+      <div style=${{ flex: 1 }}><span className="small muted">Vuelto</span><br/><b className="num" style=${{ fontSize: 18, color: recibido && vuelto < 0 ? 'var(--bad)' : 'var(--fg)' }}>${recibido ? (vuelto < 0 ? 'Faltan ' + money(-vuelto) : money(vuelto)) : '—'}</b></div></div>`}
+    <div className="row" style=${{ justifyContent: 'flex-end' }}><button className="btn ghost" onClick=${onClose}>Cancelar</button><button className="btn pri" disabled=${!items.length || (metodo === 'efectivo' && recibido && vuelto < 0)} onClick=${cobrar}>Registrar cobro</button></div>
+  </${Modal}>`;
+}
+
+function AClientes() {
+  const { st } = useApp(); const clientes = useClientes(st);
+  const [q, setQ] = useState(''); const [orden, setOrden] = useState('ultima'); const [ver, setVer] = useState(null);
+  const F = CFG.fidelizacion;
+  const lista = clientes.filter(c => (c.nombre + c.telefono).toLowerCase().includes(q.toLowerCase()))
+    .sort((a, b) => orden === 'gasto' ? b.gasto - a.gasto : orden === 'visitas' ? b.visitas - a.visitas : (b.ultima || '').localeCompare(a.ultima || ''));
+  const hace = f => { if (!f) return 'Sin visitas'; const d = Math.round((parseYmd(today()) - parseYmd(f)) / 864e5); return d === 0 ? 'Hoy' : d === 1 ? 'Ayer' : 'Hace ' + d + ' días'; };
+  const c = ver && clientes.find(x => x.id === ver);
+  return html`<div className="stack">
+    <div><span className="eyebrow">Clientes</span><h1>${clientes.length} clientes registrados</h1><p className="muted">Los clientes de paso no se registran. Se crean solos al reservar por la app.</p></div>
+    <div className="row"><input id="q-cli" className="input" style=${{ maxWidth: 320 }} placeholder="Buscar por nombre o celular" value=${q} onInput=${e => setQ(e.target.value)} />
+      <select id="o-cli" className="input" style=${{ width: 'auto' }} value=${orden} onChange=${e => setOrden(e.target.value)}><option value="ultima">Visita más reciente</option><option value="visitas">Más visitas</option><option value="gasto">Mayor gasto</option></select></div>
+    <div className="card" style=${{ padding: 0 }}><div className="tbl-wrap"><table>
+      <thead><tr><th>Cliente</th><th>Celular</th><th className="r">Visitas</th><th>Última visita</th><th className="r">Gasto total</th><th>Prefiere a</th><th>Próximo ${V.cita}</th></tr></thead>
+      <tbody>${lista.map(c => html`<tr key=${c.id} className="click" onClick=${() => setVer(c.id)}>
+        <td><b>${c.nombre}</b>${mod('fidelizacion') && F && c.sellosAct >= F.visitasParaPremio - 1 && html` <span className="chip ok">Premio en la próxima</span>`}</td>
+        <td className="num">${c.telefono}</td><td className="r num">${c.visitas}</td><td>${hace(c.ultima)}</td><td className="r num">${money(c.gasto)}</td>
+        <td>${c.preferido ? proName(c.preferido) : '—'}</td><td>${c.proxima ? fechaCorta(c.proxima.cita.fecha) + ' · ' + c.proxima.cita.inicio : '—'}</td></tr>`)}</tbody>
+    </table></div></div>
+    ${c && html`<${Modal} title=${c.nombre} sub=${c.telefono} onClose=${() => setVer(null)}>
+      <div className="kpis"><div className="kpi"><span className="eyebrow">Visitas</span><span className="v">${c.visitas}</span></div><div className="kpi"><span className="eyebrow">Gasto</span><span className="v">${money(c.gasto)}</span></div></div>
+      ${c.notas && html`<div className="sum"><b>Notas</b><span>${c.notas}</span></div>`}
+      ${mod('fidelizacion') && F && html`<div className="stack" style=${{ gap: 6 }}><span className="eyebrow">Cliente frecuente</span><div className="progress"><i style=${{ width: c.sellosAct / F.visitasParaPremio * 100 + '%' }}></i></div><span className="small muted">${c.sellosAct} de ${F.visitasParaPremio} sellos · premio: ${F.premio.toLowerCase()}</span></div>`}
+      <div className="stack" style=${{ gap: 4 }}><span className="eyebrow">Historial</span>
+        ${st.ventas.filter(v => v.clienteId === c.id).sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 8).map(v => html`<div className="row between small" key=${v.id}><span>${fechaCorta(v.fecha)} · ${v.items.map(i => i.nombre).join(', ')} · ${proName(v.personalId)}</span><span className="num">${money(v.total)}</span></div>`)}
+        ${c.visitas === 0 && html`<span className="muted small">Todavía no tiene visitas cobradas.</span>`}</div>
+    </${Modal}>`}
+  </div>`;
+}
+
+function ACaja({ onCobrar }) {
+  const { st, dispatch, toast } = useApp(); const hoy = today();
+  const caja = st.caja[hoy] || { abierta: false, fondo: (CFG.caja || {}).fondoInicial || 0 };
+  const ventas = st.ventas.filter(v => v.fecha === hoy).sort((a, b) => b.hora.localeCompare(a.hora));
+  const egresos = st.egresos.filter(e => e.fecha === hoy);
+  const porMet = CFG.metodosPago.map(m => ({ ...m, total: ventas.filter(v => v.metodo === m.id).reduce((a, v) => a + v.total, 0), n: ventas.filter(v => v.metodo === m.id).length }));
+  const total = ventas.reduce((a, v) => a + v.total, 0); const egr = egresos.reduce((a, e) => a + e.monto, 0);
+  const efectivo = (porMet.find(m => m.id === 'efectivo') || { total: 0 }).total;
+  const esperado = caja.fondo + efectivo - egr;
+  const [eg, setEg] = useState(false); const [conc, setConc] = useState(''); const [monto, setMonto] = useState('');
+  const [cerrar, setCerrar] = useState(false); const [contado, setContado] = useState('');
+  return html`<div className="stack">
+    <div className="row between"><div><span className="eyebrow">Caja del día</span><h1>${fechaLarga(hoy)}</h1></div>
+      <div className="row">${caja.cierre ? html`<span className="chip">Caja cerrada a las ${caja.cierre.hora}</span>` : html`<button className="btn sm" onClick=${() => setEg(true)}>Registrar gasto</button><button className="btn sm" onClick=${() => setCerrar(true)}>Cerrar caja</button><button className="btn pri sm" onClick=${() => onCobrar({ cita: null })}>+ Nueva venta</button>`}</div></div>
+    <div className="kpis">
+      <div className="kpi"><span className="eyebrow">Vendido hoy</span><span className="v">${money(total)}</span><span className="small muted">${ventas.length} cobros</span></div>
+      <div className="kpi"><span className="eyebrow">Efectivo esperado en caja</span><span className="v">${money(esperado)}</span><span className="small muted">Fondo ${money(caja.fondo)} + efectivo ${money(efectivo)} − gastos ${money(egr)}</span></div>
+      <div className="kpi"><span className="eyebrow">Gastos del día</span><span className="v">${money(egr)}</span><span className="small muted">${egresos.length} registros</span></div>
+    </div>
+    ${caja.cierre && html`<div className="card"><h3>Cuadre de cierre</h3><div className="row between"><span>Contado en efectivo</span><b className="num">${money(caja.cierre.contado)}</b></div><div className="row between"><span>Esperado</span><b className="num">${money(caja.cierre.esperado)}</b></div>
+      <div className="row between"><span>Diferencia</span><b className="num" style=${{ color: Math.abs(caja.cierre.contado - caja.cierre.esperado) < .01 ? 'var(--ok)' : 'var(--bad)' }}>${money(caja.cierre.contado - caja.cierre.esperado)}</b></div></div>`}
+    <div className="grid2">
+      <div className="card"><h3>Por forma de pago</h3>${porMet.map(m => html`<div key=${m.id} className="stack" style=${{ gap: 4, marginBottom: 10 }}><div className="row between"><span>${m.nombre} <span className="muted small">· ${m.n}</span></span><b className="num">${money(m.total)}</b></div><div className="bar-h"><i style=${{ width: (total ? m.total / total * 100 : 0) + '%' }}></i></div></div>`)}</div>
+      <div className="card"><h3>Gastos</h3>${egresos.length === 0 ? html`<p className="muted">Sin gastos registrados hoy.</p>` : egresos.map(e => html`<div className="row between" key=${e.id}><span><span className="num muted small">${e.hora}</span> ${e.concepto}</span><b className="num">− ${money(e.monto)}</b></div>`)}</div>
+    </div>
+    <div className="card" style=${{ padding: 0 }}><div style=${{ padding: '14px 16px 0' }}><h3>Cobros de hoy</h3></div><div className="tbl-wrap"><table>
+      <thead><tr><th>Hora</th><th>Cliente</th><th>Detalle</th><th>Atendió</th><th>Pago</th><th className="r">Total</th></tr></thead>
+      <tbody>${ventas.length === 0 ? html`<tr><td colSpan="6" className="muted">Aún no hay cobros hoy.</td></tr>` : ventas.map(v => html`<tr key=${v.id}><td className="num">${v.hora}</td><td>${v.clienteNombre}</td><td>${v.items.map(i => (i.cant > 1 ? i.cant + '× ' : '') + i.nombre).join(', ')}</td><td>${proName(v.personalId)}</td><td>${payById[v.metodo].nombre}</td><td className="r num"><b>${money(v.total)}</b></td></tr>`)}</tbody>
+    </table></div></div>
+    ${eg && html`<${Modal} title="Registrar gasto" sub="Sale del efectivo de la caja" onClose=${() => setEg(false)}>
+      <div className="field"><label for="e-c">Concepto</label><input id="e-c" className="input" placeholder="Ej.: Toallas desechables" value=${conc} onInput=${e => setConc(e.target.value)} /></div>
+      <div className="field"><label for="e-m">Monto (USD)</label><input id="e-m" className="input num" inputMode="decimal" value=${monto} onInput=${e => setMonto(e.target.value.replace(',', '.'))} /></div>
+      <div className="row" style=${{ justifyContent: 'flex-end' }}><button className="btn pri" disabled=${!conc.trim() || !(Number(monto) > 0)} onClick=${() => { const n = new Date(); dispatch({ type: 'egreso', egreso: { id: uid('eg'), fecha: hoy, hora: fromMin(nowMin()), concepto: conc.trim(), monto: Number(monto) } }); setEg(false); setConc(''); setMonto(''); toast('Gasto registrado'); }}>Guardar gasto</button></div>
+    </${Modal}>`}
+    ${cerrar && html`<${Modal} title="Cerrar caja" sub=${'Efectivo esperado: ' + money(esperado)} onClose=${() => setCerrar(false)}>
+      <div className="field"><label for="k-c">Efectivo contado (USD)</label><input id="k-c" className="input num" inputMode="decimal" value=${contado} onInput=${e => setContado(e.target.value.replace(',', '.'))} /></div>
+      ${contado !== '' && html`<p>Diferencia: <b className="num" style=${{ color: Math.abs(Number(contado) - esperado) < .01 ? 'var(--ok)' : 'var(--bad)' }}>${money(Number(contado) - esperado)}</b></p>`}
+      <div className="row" style=${{ justifyContent: 'flex-end' }}><button className="btn pri" disabled=${contado === '' || isNaN(Number(contado))} onClick=${() => { const n = new Date(); dispatch({ type: 'caja', fecha: hoy, patch: { abierta: false, cierre: { hora: fromMin(nowMin()), contado: Number(contado), esperado } } }); setCerrar(false); toast('Caja cerrada'); }}>Confirmar cierre</button></div>
+    </${Modal}>`}
+  </div>`;
+}
+
+function BarChart({ data }) {
+  const W = 720, H = 220, L = 44, B = 26, T = 10;
+  const max = Math.max(1, ...data.map(d => d.v)); const step = max > 400 ? 100 : max > 200 ? 50 : 25; const top = Math.ceil(max / step) * step;
+  const bw = (W - L - 6) / data.length; const y = v => T + (H - T - B) * (1 - v / top);
+  const ticks = []; for (let v = 0; v <= top; v += step) ticks.push(v);
+  const lblEvery = Math.ceil(data.length / 10);
+  return html`<div className="tbl-wrap"><svg className="chart" viewBox=${`0 0 ${W} ${H}`} style=${{ width: '100%', minWidth: 480, height: 'auto' }} role="img" aria-label="Ingresos por día">
+    ${ticks.map(v => html`<g key=${v}><line className="gridl" x1=${L} x2=${W} y1=${y(v)} y2=${y(v)} /><text x=${L - 6} y=${y(v) + 4} textAnchor="end">${'$' + v}</text></g>`)}
+    ${data.map((d, i) => html`<g key=${d.k}><rect className=${'bar' + (d.hi ? ' hi' : '')} x=${L + i * bw + bw * .15} width=${bw * .7} y=${y(d.v)} height=${Math.max(0, H - B - y(d.v))} rx="2"><title>${d.label + ': ' + money(d.v)}</title></rect>
+      ${(i % lblEvery === 0 || i === data.length - 1) && html`<text x=${L + i * bw + bw / 2} y=${H - 8} textAnchor="middle">${d.short}</text>`}</g>`)}
+  </svg></div>`;
+}
+
+function AReportes() {
+  const { st } = useApp(); const [dias, setDias] = useState(30);
+  const desde = ymd(addDays(new Date(), -(dias - 1)));
+  const ventas = st.ventas.filter(v => v.fecha >= desde);
+  const total = ventas.reduce((a, v) => a + v.total, 0);
+  const prevDesde = ymd(addDays(new Date(), -(2 * dias - 1)));
+  const prev = st.ventas.filter(v => v.fecha >= prevDesde && v.fecha < desde).reduce((a, v) => a + v.total, 0);
+  const serie = []; for (let i = dias - 1; i >= 0; i--) { const f = ymd(addDays(new Date(), -i)); serie.push({ k: f, v: ventas.filter(x => x.fecha === f).reduce((a, x) => a + x.total, 0), label: fechaLarga(f), short: fechaCorta(f), hi: f === today() }); }
+  const porSvc = {}; const porProd = {};
+  ventas.forEach(v => v.items.forEach(i => { const m = i.tipo === 'servicio' ? porSvc : porProd; m[i.id] = m[i.id] || { nombre: i.nombre, n: 0, t: 0 }; m[i.id].n += i.cant; m[i.id].t += i.precio * i.cant; }));
+  const svcs = Object.values(porSvc).sort((a, b) => b.t - a.t); const maxS = svcs[0] ? svcs[0].t : 1;
+  const prods = Object.values(porProd).sort((a, b) => b.t - a.t);
+  const citasR = st.citas.filter(c => c.fecha >= desde && c.fecha <= today());
+  const noAsist = citasR.filter(c => c.estado === 'no_asistio').length; const enLinea = citasR.filter(c => c.origen === 'online').length;
+  const clientesUnicos = new Set(ventas.filter(v => v.clienteId).map(v => v.clienteId)).size;
+  return html`<div className="stack" style=${{ gap: 18 }}>
+    <div className="row between"><div><span className="eyebrow">Reportes</span><h1>Últimos ${dias} días</h1></div>
+      <div className="seg" style=${{ marginLeft: 0 }}>${[7, 30, 45].map(d => html`<button key=${d} aria-pressed=${dias === d} onClick=${() => setDias(d)}>${d} días</button>`)}</div></div>
+    <div className="kpis">
+      <div className="kpi"><span className="eyebrow">Ingresos</span><span className="v">${money(total)}</span><span className="small muted">${prev ? html`<span style=${{ color: total >= prev ? 'var(--ok)' : 'var(--bad)' }}>${total >= prev ? '▲' : '▼'} ${Math.abs((total - prev) / prev * 100).toFixed(0)}%</span> vs. ${dias} días anteriores` : 'Sin periodo anterior'}</span></div>
+      <div className="kpi"><span className="eyebrow">Ticket promedio</span><span className="v">${money(ventas.length ? total / ventas.length : 0)}</span><span className="small muted">${ventas.length} cobros</span></div>
+      <div className="kpi"><span className="eyebrow">Clientes que volvieron</span><span className="v">${clientesUnicos}</span><span className="small muted">registrados con al menos 1 visita</span></div>
+      <div className="kpi"><span className="eyebrow">Reservas en línea</span><span className="v">${citasR.length ? Math.round(enLinea / citasR.length * 100) : 0}%</span><span className="small muted">${noAsist} no asistieron</span></div>
+    </div>
+    <div className="card"><h3>Ingresos por día</h3><${BarChart} data=${serie} /></div>
+    <div className="grid2">
+      <div className="card"><h3>${cap(V.servicios)} que más facturan</h3>${svcs.map(s => html`<div key=${s.nombre} className="stack" style=${{ gap: 4, marginBottom: 10 }}><div className="row between"><span>${s.nombre} <span className="muted small">· ${s.n}</span></span><b className="num">${money(s.t)}</b></div><div className="bar-h"><i style=${{ width: s.t / maxS * 100 + '%' }}></i></div></div>`)}</div>
+      <div className="stack">
+        <div className="card" style=${{ padding: 0 }}><div style=${{ padding: '14px 16px 0' }}><h3>Por ${V.profesional}</h3></div><div className="tbl-wrap"><table><thead><tr><th>${cap(V.profesional)}</th><th className="r">Atendidos</th><th className="r">Facturado</th><th className="r">Comisión</th></tr></thead>
+          <tbody>${CFG.personal.map(p => { const v = ventas.filter(x => x.personalId === p.id); const svcT = v.reduce((a, x) => a + x.items.filter(i => i.tipo === 'servicio').reduce((b, i) => b + i.precio * i.cant, 0), 0); const t = v.reduce((a, x) => a + x.total, 0); return html`<tr key=${p.id}><td><span className="row" style=${{ gap: 8, flexWrap: 'nowrap' }}><span className="dot" style=${{ background: p.color }}></span>${proName(p.id)}</span></td><td className="r num">${v.length}</td><td className="r num">${money(t)}</td><td className="r num">${p.comision ? money(svcT * p.comision) : html`<span className="muted">Dueño</span>`}</td></tr>`; })}</tbody></table></div>
+          <p className="small muted" style=${{ padding: '8px 16px 14px' }}>Comisión sobre ${V.servicios}, sin productos.</p></div>
+        ${mod('inventario') && html`<div className="card"><h3>Productos vendidos</h3>${prods.length === 0 ? html`<p className="muted">Sin ventas de productos en el periodo.</p>` : prods.map(p => html`<div className="row between" key=${p.nombre}><span>${p.nombre} <span className="muted small">· ${p.n} u.</span></span><b className="num">${money(p.t)}</b></div>`)}</div>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+function AInventario() {
+  const { st, dispatch, toast } = useApp();
+  const valor = CFG.productos.reduce((a, p) => a + (st.stock[p.id] || 0) * p.costo, 0);
+  return html`<div className="stack">
+    <div><span className="eyebrow">Inventario</span><h1>Productos a la venta</h1><p className="muted">Inventario valorado al costo: <b className="num">${money(valor)}</b></p></div>
+    <div className="card" style=${{ padding: 0 }}><div className="tbl-wrap"><table>
+      <thead><tr><th>Producto</th><th className="r">Costo</th><th className="r">Precio</th><th className="r">Margen</th><th className="r">Stock</th><th>Estado</th><th></th></tr></thead>
+      <tbody>${CFG.productos.map(p => { const s = st.stock[p.id] || 0; const k = s === 0 ? ['Agotado', 'bad'] : s <= p.stockMinimo ? ['Reponer', 'warn'] : ['Suficiente', 'ok'];
+        return html`<tr key=${p.id}><td><b>${p.nombre}</b><br/><span className="small muted">${p.marca ? p.marca + ' · ' : ''}Mínimo ${p.stockMinimo}</span></td><td className="r num">${money(p.costo)}</td><td className="r num">${p.precio != null ? money(p.precio) : html`<span className="muted">Uso interno</span>`}</td><td className="r num">${p.precio != null ? Math.round((p.precio - p.costo) / p.precio * 100) + '%' : '—'}</td><td className="r num"><b>${s}</b></td><td><span className=${'chip ' + k[1]}>${k[0]}</span></td>
+          <td className="r"><button className="btn sm" onClick=${() => { dispatch({ type: 'stock', id: p.id, n: 6 }); toast('+6 unidades de ' + p.nombre); }}>Ingresar 6</button></td></tr>`; })}</tbody>
+    </table></div></div>
+  </div>`;
+}
+
+function AAjustes() {
+  const { st, dispatch, toast } = useApp(); const actual = useLogo(); const presets = useMemo(logosMuestra, []);
+  const [err, setErr] = useState('');
+  function subir(e) {
+    const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; setErr('');
+    if (!/^image\//.test(f.type)) { setErr('Ese archivo no es una imagen. Usa PNG, JPG, SVG o WEBP.'); return; }
+    const rd = new FileReader();
+    rd.onload = () => { const img = new Image(); img.onload = () => {
+      const k = Math.min(1, 256 / Math.max(img.width || 256, img.height || 256)); const c = document.createElement('canvas');
+      c.width = Math.round((img.width || 256) * k); c.height = Math.round((img.height || 256) * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      let url; try { url = c.toDataURL('image/png'); } catch (x) { url = rd.result; }
+      dispatch({ type: 'logo', logo: url }); toast('Logo actualizado'); };
+      img.onerror = () => setErr('No se pudo leer la imagen. Prueba con otro archivo.'); img.src = rd.result; };
+    rd.readAsDataURL(f);
+  }
+  const elegido = id => presets.find(p => p.id === id).src === actual;
+  return html`<div className="stack" style=${{ gap: 18 }}>
+    <div><span className="eyebrow">Ajustes del negocio</span><h1>Logo y marca</h1><p className="muted">El logo aparece en la app de los clientes, en el panel y en el enlace de reserva.</p></div>
+    <div className="grid2">
+      <div className="card stack"><h3>Elige o sube tu logo</h3>
+        <div className="logos">
+          ${presets.map(p => html`<button key=${p.id} className="logo-opt" aria-pressed=${elegido(p.id)} onClick=${() => { dispatch({ type: 'logo', logo: p.src }); toast('Logo "' + p.nombre + '" aplicado'); }}><img src=${p.src} alt="" />${p.nombre}</button>`)}
+          <button className="logo-opt" aria-pressed=${!actual} onClick=${() => { dispatch({ type: 'logo', logo: null }); toast('Se usan las iniciales'); }}><span className="ph logo" style=${{ width: 72, height: 72, fontSize: 24 }}>${CFG.marca.logoTexto || initials(CFG.negocio.nombre)}</span>Solo iniciales</button>
+        </div>
+        <div className="row"><label className="btn pri upload">Subir imagen del logo<input id="logo-file" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" onChange=${subir} /></label><span className="small muted">PNG, JPG, SVG o WEBP. Mejor cuadrado y con fondo claro.</span></div>
+        ${err && html`<span className="err">${err}</span>`}
+        <p className="small muted">En esta demo el logo se guarda solo en este navegador. En la app final se guarda en la cuenta del negocio.</p>
+      </div>
+      <div className="stack">
+        <div className="card stack"><h3>Vista previa</h3>
+          <div className="row" style=${{ padding: 10, border: '1px solid var(--line)', borderRadius: 10, flexWrap: 'nowrap' }}><${Poste} /><${Logo} /><b>${CFG.negocio.nombre}</b></div>
+          <div className="hero" style=${{ borderRadius: 12 }}><${Poste} /><div className="row" style=${{ flexWrap: 'nowrap' }}><${Logo} grande=${true} /><div><span className="eyebrow" style=${{ color: 'inherit', opacity: .8 }}>${CFG.negocio.ciudad || ''}</span><h2>${CFG.negocio.nombre}</h2></div></div><p className="muted small">${CFG.negocio.eslogan}</p></div>
+        </div>
+        ${TEMA_POSTE && html`<div className="card stack"><h3>Poste de barbero</h3>
+          <label className="switch" for="poste-on"><input id="poste-on" type="checkbox" checked=${st.poste !== false} onChange=${e => dispatch({ type: 'poste', v: e.target.checked })} />Mostrar el poste rojo, blanco y azul girando junto al logo</label>
+        </div>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ======================= RAÍZ ======================= */
+function App() {
+  const [st, dispatch] = useReducer(reducer, null, cargar);
+  const [msg, setMsg] = useState(null);
+  const leerHash = () => { const h = location.hash.replace('#', ''); if (h === 'cliente') return ['cliente', 'resumen']; if (SECCIONES.some(s => s[0] === h)) return ['admin', h]; return ['cliente', 'resumen']; };
+  const [[vista, sec], setNav] = useState(leerHash);
+  useEffect(() => { const f = () => setNav(leerHash()); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
+  const ir = (v, s) => { setNav([v, s || sec]); try { history.replaceState(null, '', '#' + (v === 'cliente' ? 'cliente' : (s || sec))); } catch (e) {} window.scrollTo(0, 0); };
+  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }, [st]);
+  const tRef = useRef(); const toast = m => { setMsg(m); clearTimeout(tRef.current); tRef.current = setTimeout(() => setMsg(null), 2600); };
+  const ctx = { st, dispatch, toast };
+  return html`<${Ctx.Provider} value=${ctx}>
+    <header className="top"><div className="top-in">
+      <${Poste} /><${Logo} />
+      <div style=${{ minWidth: 0 }}><div className="brand-name">${CFG.negocio.nombre}</div><div className="row" style=${{ gap: 6 }}><span className="demo-pill">Demo · datos de ejemplo</span><button className="linkbtn" onClick=${() => { dispatch({ type: 'reset' }); toast('Demo reiniciada'); }}>Reiniciar demo</button></div></div>
+      <div className="seg" role="group" aria-label="Cambiar vista">
+        <button aria-pressed=${vista === 'cliente'} onClick=${() => ir('cliente')}>Vista cliente</button>
+        <button aria-pressed=${vista === 'admin'} onClick=${() => ir('admin', sec)}>Panel del negocio</button>
+      </div>
+    </div></header>
+    ${vista === 'cliente' ? html`<${ClienteApp} />` : html`<${AdminApp} sec=${sec} setSec=${s => ir('admin', s)} />`}
+    ${msg && html`<div className="toast" role="status">${msg}</div>`}
+  </${Ctx.Provider}>`;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App} />`);
+})();
+</script>
+
+<script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+</body>
+</html>
