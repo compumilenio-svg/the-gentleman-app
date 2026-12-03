@@ -71,6 +71,38 @@ function validColPath(p) {
   return false;
 }
 
+/* ---------- Entrar con Google ----------
+   Se usa solo para identificar a la persona (nombre y correo verificados por Google).
+   La app recibe un "ID token" firmado por Google y lo verifica aquí con las llaves públicas de Google.
+   No se pide acceso a Gmail, contactos ni nada más, y no hace falta clave secreta. */
+let googleKeys = { keys: [], until: 0 };
+async function googleCerts(env) {
+  if (googleKeys.until > Date.now()) return googleKeys.keys;
+  const r = await fetch(env.GOOGLE_CERTS_URL || 'https://www.googleapis.com/oauth2/v3/certs');
+  if (!r.ok) throw new Error('No se pudieron leer las llaves de Google');
+  const m = /max-age=(\d+)/.exec(r.headers.get('cache-control') || '');
+  googleKeys = { keys: (await r.json()).keys || [], until: Date.now() + Math.min(Number(m ? m[1] : 3600), 86400) * 1000 };
+  return googleKeys.keys;
+}
+const b64u = s => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(String(s).length / 4) * 4, '=')), c => c.charCodeAt(0));
+async function verifyGoogle(token, env) {
+  const clientId = String(env.GOOGLE_CLIENT_ID || '').trim();
+  if (!clientId) throw new Error('Entrar con Google no está activado');
+  const parts = String(token || '').split('.');
+  if (parts.length !== 3 || token.length > 4096) return null;
+  let head, pay;
+  try { head = JSON.parse(new TextDecoder().decode(b64u(parts[0]))); pay = JSON.parse(new TextDecoder().decode(b64u(parts[1]))); } catch (e) { return null; }
+  if (head.alg !== 'RS256') return null;
+  const jwk = (await googleCerts(env)).find(k => k.kid === head.kid);
+  if (!jwk) { googleKeys.until = 0; return null; }
+  const key = await crypto.subtle.importKey('jwk', { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: 'RS256', ext: true }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64u(parts[2]), new TextEncoder().encode(parts[0] + '.' + parts[1]));
+  const now = Date.now() / 1000;
+  if (!ok || !['accounts.google.com', 'https://accounts.google.com'].includes(pay.iss) || pay.aud !== clientId || !(pay.exp > now) || (pay.iat && pay.iat > now + 300) || !pay.sub) return null;
+  if (pay.email && pay.email_verified !== true && pay.email_verified !== 'true') return null;
+  return { sub: String(pay.sub), email: String(pay.email || '').slice(0, 200), nombre: String(pay.name || pay.given_name || '').trim().slice(0, 80) };
+}
+
 export class Store extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -84,6 +116,9 @@ export class Store extends DurableObject {
     this.sql.exec(`CREATE INDEX IF NOT EXISTS sessions_uid ON sessions(uid)`);
     const cols = this.sql.exec(`PRAGMA table_info(users)`).toArray().map(r => r.name);
     if (!cols.includes('consent')) this.sql.exec(`ALTER TABLE users ADD COLUMN consent TEXT`);
+    if (!cols.includes('google_sub')) this.sql.exec(`ALTER TABLE users ADD COLUMN google_sub TEXT`);
+    if (!cols.includes('email')) this.sql.exec(`ALTER TABLE users ADD COLUMN email TEXT`);
+    this.sql.exec(`CREATE UNIQUE INDEX IF NOT EXISTS users_google ON users(google_sub)`);
   }
 
   /* ---------- límites de intentos (persisten aunque el servidor se reinicie) ---------- */
@@ -139,8 +174,8 @@ export class Store extends DurableObject {
       if (s) this.sql.exec('UPDATE sessions SET token=? WHERE token=?', th, raw);
     }
     if (!s || s.expires < Date.now()) return null;
-    const u = this.sql.exec('SELECT id, telefono, nombre, admin, consent FROM users WHERE id=?', s.uid).toArray()[0];
-    return u ? { uid: u.id, telefono: u.telefono, nombre: u.nombre, admin: !!u.admin, consent: !!u.consent, th } : null;
+    const u = this.sql.exec('SELECT id, telefono, nombre, admin, consent, google_sub, hash FROM users WHERE id=?', s.uid).toArray()[0];
+    return u ? { uid: u.id, telefono: u.telefono, nombre: u.nombre, admin: !!u.admin, consent: !!u.consent, google: !!u.google_sub, clave: !!u.hash, th } : null;
   }
   async startSession(uid, secure) {
     const token = rand(32);
@@ -275,7 +310,7 @@ export class Store extends DurableObject {
 
   /* ---------- cuenta: exportar y eliminar (LOPDP) ---------- */
   myData(u) {
-    const user = this.sql.exec('SELECT id, telefono, nombre, created, consent FROM users WHERE id=?', u.uid).toArray()[0];
+    const user = this.sql.exec('SELECT id, telefono, nombre, email, created, consent FROM users WHERE id=?', u.uid).toArray()[0];
     const propios = this.queryCol(`data/users/${u.uid}`, []);
     const mis = this.getDoc(`data/users/${u.uid}/mis`) || { barberias: {} };
     const barberias = {};
@@ -310,7 +345,7 @@ export class Store extends DurableObject {
   }
   async checkPass(uid, clave) {
     const r = this.sql.exec('SELECT hash, salt FROM users WHERE id=?', uid).toArray()[0];
-    return !!r && sameStr(await hashPass(String(clave || ''), r.salt), r.hash);
+    return !!r && !!r.hash && sameStr(await hashPass(String(clave || ''), r.salt), r.hash);
   }
 
   /* ---------- API ---------- */
@@ -356,24 +391,56 @@ export class Store extends DurableObject {
         this.rlClear('lf:' + tel);
         return json({ ok: true }, 200, { 'set-cookie': await this.startSession(u.id, secure) });
       }
+      if (path === '/auth/google' && request.method === 'POST') {
+        if (this.rlAdd('gi:' + ip, 15 * 60e3) > 40) return fail(429, 'Demasiados intentos. Espera 15 minutos.');
+        const g = await verifyGoogle(body.credential, this.env);
+        if (!g) return fail(401, 'No se pudo confirmar tu cuenta de Google. Intenta de nuevo.', 'google');
+        const found = this.sql.exec('SELECT id FROM users WHERE google_sub=?', g.sub).toArray()[0];
+        if (found) {
+          if (g.email) this.sql.exec('UPDATE users SET email=? WHERE id=?', g.email, found.id);
+          return json({ ok: true }, 200, { 'set-cookie': await this.startSession(found.id, secure) });
+        }
+        // Primera vez: falta el teléfono (WhatsApp) y aceptar el aviso de privacidad.
+        if (body.telefono === undefined) return json({ nuevo: true, nombre: g.nombre });
+        if (this.rlAdd('reg:' + ip, 3600e3) > 10) return fail(429, 'Demasiadas cuentas creadas desde esta conexión. Intenta más tarde.');
+        const tel = phone(body.telefono), nombre = g.nombre || String(body.nombre || '').trim().slice(0, 80);
+        if (tel.length < 7 || tel.length > 15) return fail(400, 'Escribe un teléfono válido');
+        if (!nombre) return fail(400, 'Escribe tu nombre');
+        if (body.acepto !== true) return fail(400, 'Debes aceptar el aviso de privacidad para crear tu cuenta');
+        if (this.sql.exec('SELECT id FROM users WHERE telefono=?', tel).toArray().length) return fail(409, 'Ese teléfono ya tiene cuenta. Entra con tu teléfono y clave, y luego toca "Vincular con Google" en Mi cuenta y privacidad.');
+        const id = 'u' + rand(8), admin = this.isAdminPhone(tel) ? 1 : 0;
+        const consent = JSON.stringify({ version: AVISO_VERSION, fecha: new Date().toISOString() });
+        this.sql.exec('INSERT INTO users(id,telefono,nombre,hash,salt,admin,created,consent,google_sub,email) VALUES(?,?,?,NULL,NULL,?,?,?,?,?)', id, tel, nombre, admin, Date.now(), consent, g.sub, g.email);
+        this.putDoc(`data/users/${id}/profile`, { nombre, telefono: String(body.telefono).trim().slice(0, 30), actualizado: new Date().toISOString() });
+        return json({ ok: true }, 200, { 'set-cookie': await this.startSession(id, secure) });
+      }
       if (path === '/auth/salir' && request.method === 'POST') {
         const raw = this.tokenFrom(request);
         if (raw) this.sql.exec('DELETE FROM sessions WHERE token=? OR token=?', await sha256(raw), raw);
         return json({ ok: true }, 200, { 'set-cookie': `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure ? '; Secure' : ''}` });
       }
       const u = await this.me(request);
-      if (path === '/auth/yo') return json(u ? { uid: u.uid, nombre: u.nombre, admin: u.admin, consent: u.consent } : { uid: null });
+      const gid = String(this.env.GOOGLE_CLIENT_ID || '').trim();
+      if (path === '/auth/yo') return json(u ? { uid: u.uid, nombre: u.nombre, admin: u.admin, consent: u.consent, google: u.google, clave: u.clave, googleClientId: gid } : { uid: null, googleClientId: gid });
       if (!u) return fail(401, 'Inicia sesión', 'auth');
 
       if (path === '/auth/clave' && request.method === 'POST') {
         if (this.rlCount('lf:' + u.telefono, 15 * 60e3) >= 5) return fail(429, 'Demasiados intentos. Espera 15 minutos.');
         const nueva = String(body.nueva || '');
         if (nueva.length < MIN_CLAVE || nueva.length > 200) return fail(400, `La clave nueva debe tener al menos ${MIN_CLAVE} caracteres`);
-        if (!(await this.checkPass(u.uid, body.actual))) { this.rlAdd('lf:' + u.telefono, 15 * 60e3); return fail(401, 'Tu clave actual no es correcta'); }
+        if (u.clave && !(await this.checkPass(u.uid, body.actual))) { this.rlAdd('lf:' + u.telefono, 15 * 60e3); return fail(401, 'Tu clave actual no es correcta'); }
         const salt = rand(16);
         this.sql.exec('UPDATE users SET hash=?, salt=? WHERE id=?', await hashPass(nueva, salt), salt, u.uid);
         this.sql.exec('DELETE FROM sessions WHERE uid=?', u.uid); // cierra la sesión en todos los demás equipos
         return json({ ok: true }, 200, { 'set-cookie': await this.startSession(u.uid, secure) });
+      }
+      if (path === '/cuenta/google' && request.method === 'POST') {
+        const g = await verifyGoogle(body.credential, this.env);
+        if (!g) return fail(401, 'No se pudo confirmar tu cuenta de Google.');
+        const other = this.sql.exec('SELECT id FROM users WHERE google_sub=?', g.sub).toArray()[0];
+        if (other && other.id !== u.uid) return fail(409, 'Esa cuenta de Google ya está vinculada a otro teléfono.');
+        this.sql.exec('UPDATE users SET google_sub=?, email=? WHERE id=?', g.sub, g.email, u.uid);
+        return json({ ok: true });
       }
       if (path === '/cuenta/consentir' && request.method === 'POST') {
         if (body.acepto !== true) return fail(400, 'Debes aceptar el aviso de privacidad');
@@ -386,7 +453,7 @@ export class Store extends DurableObject {
       }
       if (path === '/cuenta/eliminar' && request.method === 'POST') {
         if (this.rlCount('lf:' + u.telefono, 15 * 60e3) >= 5) return fail(429, 'Demasiados intentos. Espera 15 minutos.');
-        if (!(await this.checkPass(u.uid, body.clave))) { this.rlAdd('lf:' + u.telefono, 15 * 60e3); return fail(401, 'La clave no es correcta'); }
+        if (u.clave ? !(await this.checkPass(u.uid, body.clave)) : body.confirmar !== 'ELIMINAR') { this.rlAdd('lf:' + u.telefono, 15 * 60e3); return fail(401, u.clave ? 'La clave no es correcta' : 'Escribe ELIMINAR para confirmar'); }
         if (this.queryCol('shops', [['ownerId', '==', u.uid]]).length) return fail(409, 'Eres dueño de una barbería. Escribe al administrador de la app para cerrarla antes de eliminar tu cuenta.');
         if (u.admin) return fail(409, 'La cuenta del administrador no se puede eliminar desde aquí.');
         this.deleteAccount(u);
@@ -507,7 +574,7 @@ export class Store extends DurableObject {
       if (path === '/admin/respaldo' && request.method === 'POST') {
         // Copia de todos los datos (sin claves) para guardar fuera de Cloudflare.
         if (!u.admin) return fail(403, 'Solo el administrador');
-        const users = this.sql.exec('SELECT id, telefono, nombre, admin, created, consent FROM users').toArray();
+        const users = this.sql.exec('SELECT id, telefono, nombre, email, admin, created, consent FROM users').toArray();
         const docs = this.sql.exec('SELECT path, data FROM docs ORDER BY path').toArray().map(r => ({ path: r.path, data: JSON.parse(r.data) }));
         return json({ app: 'the-gentleman', fecha: new Date().toISOString(), users, docs });
       }

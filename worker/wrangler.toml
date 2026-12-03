@@ -20,3 +20,5 @@ new_sqlite_classes = ["Store"]
 [vars]
 # Teléfonos de administradores separados por coma. Si se deja vacío, la primera cuenta creada es la del administrador.
 ADMIN_TELEFONOS = ""
+# ID de cliente OAuth de Google (es público, no es secreto). Vacío = no se muestra "Entrar con Google".
+GOOGLE_CLIENT_ID = ""
