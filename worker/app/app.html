@@ -430,7 +430,7 @@ function homeHTML(){
     <p class="muted">Crea tu barbería con el menú de servicios listo para editar. Tienes ${esc(num(S.config.diasPrueba)||14)} días gratis; luego ${money(S.config.precioMensual)} al mes.</p>
     <button class="btn brass" data-act="new-shop">Crear mi barbería</button>
   </div>
-  <div class="row" style="margin-top:18px"><button class="btn ghost sm" data-act="prof-edit">Mi ficha</button>${window.__app?`<button class="btn ghost sm" data-act="salir">Cerrar sesión</button>`:''}${S.isAdmin?`<button class="btn ghost sm" data-act="admin">Administración de la app</button>`:''}</div>`;
+  <div class="row" style="margin-top:18px"><button class="btn ghost sm" data-act="prof-edit">Mi ficha</button>${window.__app?`<button class="btn ghost sm" data-act="cuenta">Mi cuenta y privacidad</button><button class="btn ghost sm" data-act="salir">Cerrar sesión</button>`:''}${S.isAdmin?`<button class="btn ghost sm" data-act="admin">Administración de la app</button>`:''}</div>`;
 }
 
 function shopHTML(){
@@ -759,7 +759,7 @@ function adminHTML(){
    <div><label class="f" for="cfg-enlace">Enlace de la app (para invitaciones)</label><input id="cfg-enlace" value="${esc(S.config.enlace||(window.__app?window.__app.enlace:''))}" placeholder="https://..."></div>
    <div class="full"><label class="f" for="cfg-ins">Instrucciones de pago (cuenta, DeUna, WhatsApp)</label><textarea id="cfg-ins">${esc(S.config.instrucciones||'')}</textarea></div></div>
    <button class="btn primary" data-act="admin-cfg">Guardar</button></div>
-  ${window.__app?`<div class="card stack" style="margin-top:12px"><h3>Cambiar la clave de alguien</h3><p class="small muted">Para quien olvidó su clave. Escribe su teléfono y una clave nueva.</p><div class="fgrid"><div><label class="f" for="rc-tel">Teléfono</label><input id="rc-tel" type="tel"></div><div><label class="f" for="rc-clave">Clave nueva</label><input id="rc-clave"></div></div><button class="btn sm" data-act="admin-clave" style="align-self:flex-start">Cambiar clave</button></div>`:''}
+  ${window.__app?`<div class="card stack" style="margin-top:12px"><h3>Cambiar la clave de alguien</h3><p class="small muted">Para quien olvidó su clave. Escribe su teléfono y una clave nueva.</p><div class="fgrid"><div><label class="f" for="rc-tel">Teléfono</label><input id="rc-tel" type="tel"></div><div><label class="f" for="rc-clave">Clave nueva (mínimo 6)</label><input id="rc-clave" minlength="6"></div></div><button class="btn sm" data-act="admin-clave" style="align-self:flex-start">Cambiar clave</button></div><div class="card stack" style="margin-top:12px"><h3>Respaldo de datos</h3><p class="small muted">Descarga una copia de todas las barberías, turnos y clientes (sin claves). Guárdala en un lugar seguro, por ejemplo una carpeta privada de Google Drive. Hazlo al menos una vez por semana.</p><button class="btn sm" data-act="respaldo" style="align-self:flex-start">Descargar respaldo</button></div>`:''}
   <div class="sect"><h3>Barberías (${A.shops.length})</h3></div>
   <div class="stack">${A.shops.map(g=>{
     const pl=A.plans[g.id];const created=(g.createdAt||todayStr()).slice(0,10);const vence=(pl&&pl.venceEl)||addDays(created,num(S.config.diasPrueba)||14);const dias=diffDays(todayStr(),vence);const req=A.renewals[g.id];
@@ -890,6 +890,8 @@ const H={
   async 'my-cancel'(d){await S.db.doc(base()+'/bookings/'+d.id).update({estado:'cancelada',canceladoPor:'cliente'});toast('Turno cancelado')},
   admin(){loadAdmin()},
   salir(){window.__app&&window.__app.salir()},
+  cuenta(){window.__app&&window.__app.cuenta()},
+  async respaldo(){await window.__app.respaldo();toast('Respaldo descargado')},
   async 'admin-clave'(){const t=($('#rc-tel')||{}).value||'',c=($('#rc-clave')||{}).value||'';await window.__app.cambiarClave(t,c);$('#rc-tel').value='';$('#rc-clave').value='';toast('Clave cambiada. Avísale a la persona su nueva clave')},
   async 'admin-cfg'(){await S.db.doc('config/app').set({nombreApp:$('#cfg-nombre').value.trim()||'The Gentleman',precioMensual:num($('#cfg-precio').value),diasPrueba:num($('#cfg-prueba').value)||14,enlace:$('#cfg-enlace').value.trim(),instrucciones:$('#cfg-ins').value.trim()});toast('Configuración guardada')},
   async 'admin-ext'(d){

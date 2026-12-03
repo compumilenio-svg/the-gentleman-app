@@ -16,7 +16,7 @@ App de barberías con su propio login (teléfono y clave) y datos en Cloudflare.
    - Directorio raíz (Root directory): `worker`
    - Comando de despliegue: `npx wrangler deploy` (viene por defecto)
 4. Toca **Desplegar**. En uno o dos minutos queda en `https://the-gentleman.<tu-subdominio>.workers.dev`.
-5. Abre ese enlace y toca **Crear cuenta** con tu teléfono. **La primera cuenta creada es la del administrador.**
+5. Abre ese enlace y toca **Crear cuenta** con tu teléfono. **La primera cuenta creada es la del administrador.** Hazlo apenas despliegues, o pon tu teléfono en `ADMIN_TELEFONOS` antes de desplegar.
 
 Después de esto, cada cambio que se suba a la rama `main` se publica solo.
 
@@ -33,8 +33,11 @@ npx wrangler dev
 ```
 Abre http://localhost:8787
 
+## Seguridad y privacidad
+Ver `SEGURIDAD.md`. Antes de vender a un negocio nuevo, completa los datos resaltados en `public/privacidad.html`.
+
 ## Permisos (los aplica el servidor)
 - Dueño: todo lo de su barbería. Solo él ve los códigos del equipo.
 - Barbero: agenda, clientes y cobros; no puede tocar servicios, caja ni plan.
 - Cliente: ve servicios, barberos y horarios libres (sin datos de otros clientes); solo crea y cancela sus propios turnos.
-- Planes y precio: solo el administrador.
+- Planes y precio: solo el administrador. Si el plan vence, la barbería queda en solo lectura (lo revisa el servidor).

@@ -50,7 +50,7 @@ function query(col,where){
 const db={doc:docRef,collection:c=>query(c,[])};
 /* --- sesión --- */
 let yo=null;
-const ready=(async()=>{try{yo=await api('/auth/yo')}catch(e){yo={uid:null}}if(!yo.uid){await loginScreen();}return yo})();
+const ready=(async()=>{try{yo=await api('/auth/yo')}catch(e){yo={uid:null}}if(!yo.uid){await loginScreen();}if(!yo.consent)await consentScreen();return yo})();
 const user={id:async()=>yo.uid,me:async()=>({name:yo.nombre}),canEdit:async()=>!!yo.admin,isOwner:async()=>!!yo.admin,can:async()=>true,
   profiles:async ids=>api('/nombres',{ids})};
 const downloads={async save({filename,data}){const b=new Blob([data],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}};
@@ -59,12 +59,69 @@ window.__app={
   unirme:codigo=>api('/unirme',{codigo}),
   salir:async()=>{try{await api('/auth/salir',{})}catch(e){}location.reload()},
   cambiarClave:(telefono,clave)=>api('/admin/clave',{telefono,clave}),
+  cuenta:()=>cuentaPanel(),
+  respaldo:async()=>{const d=await api('/admin/respaldo',{});bajar('respaldo-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(d,null,1))},
   enlace:location.origin
 };
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MIN_CLAVE=6;
+function bajar(nombre,texto){const b=new Blob([texto],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+/* --- aceptar aviso de privacidad (cuentas creadas antes del aviso) --- */
+function consentScreen(){
+  return new Promise(res=>{
+    const paint=msg=>{
+      const app=document.getElementById('app');
+      app.innerHTML=`<div class="card stack" style="max-width:480px;margin:24px auto">
+        <h2 style="margin:0">Aviso de privacidad</h2>
+        <p>Para seguir usando la app necesitamos que leas y aceptes cómo cuidamos tus datos (nombre, teléfono y turnos), según la Ley Orgánica de Protección de Datos Personales del Ecuador.</p>
+        <p><a href="/privacidad.html" target="_blank" rel="noopener">Leer el aviso de privacidad</a></p>
+        <label class="row"><input type="checkbox" id="c_ok"> <span>Leí y acepto el aviso de privacidad</span></label>
+        ${msg?`<div class="banner bad">${esc(msg)}</div>`:''}
+        <button class="btn primary block" id="c_go" type="button">Continuar</button>
+        <button class="btn ghost block" id="c_out" type="button">Cerrar sesión</button></div>`;
+      document.getElementById('c_go').onclick=async()=>{if(!document.getElementById('c_ok').checked){paint('Marca la casilla para continuar.');return}
+        try{await api('/cuenta/consentir',{acepto:true});yo.consent=true;res()}catch(e){paint(e.message)}};
+      document.getElementById('c_out').onclick=()=>window.__app.salir();
+    };
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>paint());else paint();
+  });
+}
+/* --- mi cuenta: cambiar clave, descargar mis datos, eliminar cuenta --- */
+function cuentaPanel(){
+  let box=document.getElementById('cuenta-panel');if(box)box.remove();
+  box=document.createElement('div');box.id='cuenta-panel';document.body.appendChild(box);
+  const close=()=>box.remove();
+  const paint=(msg,ok)=>{
+    box.innerHTML=`<div class="sheet-bg" data-x="1"></div><div class="sheet" role="dialog" aria-label="Mi cuenta y privacidad">
+      <header class="row between"><h3 style="margin:0">Mi cuenta y privacidad</h3><button type="button" class="x" data-x="1" aria-label="Cerrar">✕</button></header>
+      ${msg?`<div class="banner ${ok?'ok':'bad'}" style="margin:10px 0">${esc(msg)}</div>`:''}
+      <div class="stack" style="margin-top:10px">
+        <div class="card stack"><b>Cambiar mi clave</b>
+          <input id="k_act" type="password" autocomplete="current-password" placeholder="Clave actual">
+          <input id="k_new" type="password" autocomplete="new-password" placeholder="Clave nueva (mínimo ${MIN_CLAVE})">
+          <button class="btn primary" type="button" id="k_go">Cambiar clave</button>
+          <p class="small faint">Al cambiarla se cierra tu sesión en los demás teléfonos.</p></div>
+        <div class="card stack"><b>Mis datos</b>
+          <p class="small">Descarga una copia de los datos que la app guarda sobre ti.</p>
+          <button class="btn" type="button" id="d_go">Descargar mis datos</button>
+          <a class="small" href="/privacidad.html" target="_blank" rel="noopener">Ver aviso de privacidad</a></div>
+        <div class="card stack"><b>Eliminar mi cuenta</b>
+          <p class="small">Se borran tu cuenta, tu ficha y tus datos de contacto. Los turnos y cobros pasados quedan en la barbería sin tu nombre ni teléfono. No se puede deshacer.</p>
+          <input id="e_clave" type="password" autocomplete="current-password" placeholder="Escribe tu clave para confirmar">
+          <button class="btn" style="color:var(--bad)" type="button" id="e_go">Eliminar mi cuenta</button></div>
+      </div></div>`;
+    box.querySelectorAll('[data-x]').forEach(b=>b.onclick=close);
+    const v=id=>(document.getElementById(id)||{}).value||'';
+    document.getElementById('k_go').onclick=async()=>{try{await api('/auth/clave',{actual:v('k_act'),nueva:v('k_new')});paint('Clave cambiada.',true)}catch(e){paint(e.message)}};
+    document.getElementById('d_go').onclick=async()=>{try{const d=await api('/cuenta/datos',{});bajar('mis-datos.json',JSON.stringify(d,null,1))}catch(e){paint(e.message)}};
+    document.getElementById('e_go').onclick=async()=>{if(!confirm('¿Seguro que quieres eliminar tu cuenta? No se puede deshacer.'))return;
+      try{await api('/cuenta/eliminar',{clave:v('e_clave')});location.reload()}catch(e){paint(e.message)}};
+  };
+  paint();
+}
 /* --- pantalla de ingreso --- */
 function loginScreen(){
   return new Promise(()=>{
-    const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     let modo='entrar';
     const paint=(msg)=>{
       const app=document.getElementById('app');
@@ -76,17 +133,18 @@ function loginScreen(){
         <form id="lf" class="stack" autocomplete="on">
           ${modo==='crear'?`<div><label class="f" for="l_nombre">Nombre completo</label><input id="l_nombre" autocomplete="name" required></div>`:''}
           <div><label class="f" for="l_tel">Teléfono (WhatsApp)</label><input id="l_tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="0991 234 567" required></div>
-          <div><label class="f" for="l_clave">Clave</label><input id="l_clave" type="password" autocomplete="${modo==='crear'?'new-password':'current-password'}" minlength="4" required></div>
+          <div><label class="f" for="l_clave">Clave</label><input id="l_clave" type="password" autocomplete="${modo==='crear'?'new-password':'current-password'}"${modo==='crear'?' minlength="'+MIN_CLAVE+'"':''} required></div>
+          ${modo==='crear'?`<label class="row small" style="align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="l_acepto" required style="margin-top:3px"> <span>Acepto el <a href="/privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a> y el tratamiento de mis datos para gestionar mis turnos.</span></label>`:''}
           ${msg?`<div class="banner bad">${esc(msg)}</div>`:''}
           <button class="btn primary block" type="submit" id="l_go">${modo==='crear'?'Crear mi cuenta':'Entrar'}</button>
-          <p class="small faint">${modo==='crear'?'Tu teléfono es tu usuario. Usa una clave que recuerdes.':'¿Olvidaste tu clave? Pide al administrador que te asigne una nueva.'}</p>
+          <p class="small faint">${modo==='crear'?'Tu teléfono es tu usuario. Usa una clave de al menos '+MIN_CLAVE+' caracteres que no uses en otros sitios.':'¿Olvidaste tu clave? Pide al administrador que te asigne una nueva.'}</p>
         </form>
       </div>`;
       app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{modo=b.dataset.m;paint()});
       document.getElementById('lf').onsubmit=async e=>{
         e.preventDefault();const go=document.getElementById('l_go');go.disabled=true;
         const v=id=>(document.getElementById(id)||{}).value||'';
-        try{await api(modo==='crear'?'/auth/registro':'/auth/entrar',{nombre:v('l_nombre'),telefono:v('l_tel'),clave:v('l_clave')});location.reload()}
+        try{await api(modo==='crear'?'/auth/registro':'/auth/entrar',{nombre:v('l_nombre'),telefono:v('l_tel'),clave:v('l_clave'),acepto:!!(document.getElementById('l_acepto')||{}).checked});location.reload()}
         catch(err){paint(err.message)}
       };
     };
@@ -528,7 +586,7 @@ function homeHTML(){
     <p class="muted">Crea tu barbería con el menú de servicios listo para editar. Tienes ${esc(num(S.config.diasPrueba)||14)} días gratis; luego ${money(S.config.precioMensual)} al mes.</p>
     <button class="btn brass" data-act="new-shop">Crear mi barbería</button>
   </div>
-  <div class="row" style="margin-top:18px"><button class="btn ghost sm" data-act="prof-edit">Mi ficha</button>${window.__app?`<button class="btn ghost sm" data-act="salir">Cerrar sesión</button>`:''}${S.isAdmin?`<button class="btn ghost sm" data-act="admin">Administración de la app</button>`:''}</div>`;
+  <div class="row" style="margin-top:18px"><button class="btn ghost sm" data-act="prof-edit">Mi ficha</button>${window.__app?`<button class="btn ghost sm" data-act="cuenta">Mi cuenta y privacidad</button><button class="btn ghost sm" data-act="salir">Cerrar sesión</button>`:''}${S.isAdmin?`<button class="btn ghost sm" data-act="admin">Administración de la app</button>`:''}</div>`;
 }
 
 function shopHTML(){
@@ -857,7 +915,7 @@ function adminHTML(){
    <div><label class="f" for="cfg-enlace">Enlace de la app (para invitaciones)</label><input id="cfg-enlace" value="${esc(S.config.enlace||(window.__app?window.__app.enlace:''))}" placeholder="https://..."></div>
    <div class="full"><label class="f" for="cfg-ins">Instrucciones de pago (cuenta, DeUna, WhatsApp)</label><textarea id="cfg-ins">${esc(S.config.instrucciones||'')}</textarea></div></div>
    <button class="btn primary" data-act="admin-cfg">Guardar</button></div>
-  ${window.__app?`<div class="card stack" style="margin-top:12px"><h3>Cambiar la clave de alguien</h3><p class="small muted">Para quien olvidó su clave. Escribe su teléfono y una clave nueva.</p><div class="fgrid"><div><label class="f" for="rc-tel">Teléfono</label><input id="rc-tel" type="tel"></div><div><label class="f" for="rc-clave">Clave nueva</label><input id="rc-clave"></div></div><button class="btn sm" data-act="admin-clave" style="align-self:flex-start">Cambiar clave</button></div>`:''}
+  ${window.__app?`<div class="card stack" style="margin-top:12px"><h3>Cambiar la clave de alguien</h3><p class="small muted">Para quien olvidó su clave. Escribe su teléfono y una clave nueva.</p><div class="fgrid"><div><label class="f" for="rc-tel">Teléfono</label><input id="rc-tel" type="tel"></div><div><label class="f" for="rc-clave">Clave nueva (mínimo 6)</label><input id="rc-clave" minlength="6"></div></div><button class="btn sm" data-act="admin-clave" style="align-self:flex-start">Cambiar clave</button></div><div class="card stack" style="margin-top:12px"><h3>Respaldo de datos</h3><p class="small muted">Descarga una copia de todas las barberías, turnos y clientes (sin claves). Guárdala en un lugar seguro, por ejemplo una carpeta privada de Google Drive. Hazlo al menos una vez por semana.</p><button class="btn sm" data-act="respaldo" style="align-self:flex-start">Descargar respaldo</button></div>`:''}
   <div class="sect"><h3>Barberías (${A.shops.length})</h3></div>
   <div class="stack">${A.shops.map(g=>{
     const pl=A.plans[g.id];const created=(g.createdAt||todayStr()).slice(0,10);const vence=(pl&&pl.venceEl)||addDays(created,num(S.config.diasPrueba)||14);const dias=diffDays(todayStr(),vence);const req=A.renewals[g.id];
@@ -988,6 +1046,8 @@ const H={
   async 'my-cancel'(d){await S.db.doc(base()+'/bookings/'+d.id).update({estado:'cancelada',canceladoPor:'cliente'});toast('Turno cancelado')},
   admin(){loadAdmin()},
   salir(){window.__app&&window.__app.salir()},
+  cuenta(){window.__app&&window.__app.cuenta()},
+  async respaldo(){await window.__app.respaldo();toast('Respaldo descargado')},
   async 'admin-clave'(){const t=($('#rc-tel')||{}).value||'',c=($('#rc-clave')||{}).value||'';await window.__app.cambiarClave(t,c);$('#rc-tel').value='';$('#rc-clave').value='';toast('Clave cambiada. Avísale a la persona su nueva clave')},
   async 'admin-cfg'(){await S.db.doc('config/app').set({nombreApp:$('#cfg-nombre').value.trim()||'The Gentleman',precioMensual:num($('#cfg-precio').value),diasPrueba:num($('#cfg-prueba').value)||14,enlace:$('#cfg-enlace').value.trim(),instrucciones:$('#cfg-ins').value.trim()});toast('Configuración guardada')},
   async 'admin-ext'(d){
