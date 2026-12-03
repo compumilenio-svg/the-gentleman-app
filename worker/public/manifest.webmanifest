@@ -1,0 +1,29 @@
+{
+ "name": "The Gentleman",
+ "short_name": "Gentleman",
+ "description": "Turnos, clientes y caja de tu barbería. Tus clientes reservan solos.",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#EEF1F4",
+ "theme_color": "#1C2A3A",
+ "lang": "es",
+ "icons": [
+  {
+   "src": "/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

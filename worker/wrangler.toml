@@ -1,0 +1,22 @@
+name = "the-gentleman"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+# La app (pantallas) se sirve desde la carpeta public/
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# Base de datos: un Durable Object con SQLite. Se crea solo al desplegar.
+[[durable_objects.bindings]]
+name = "STORE"
+class_name = "Store"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Store"]
+
+[vars]
+# Teléfonos de administradores separados por coma. Si se deja vacío, la primera cuenta creada es la del administrador.
+ADMIN_TELEFONOS = ""
