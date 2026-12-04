@@ -1,0 +1,976 @@
+{
+ "negocio": {
+  "nombre": "Consultorio Dental",
+  "tipo_negocio": "consultorio_dental",
+  "eslogan": "Tu sonrisa en buenas manos",
+  "telefono": "0987654321",
+  "direccion": "Av. Amazonas N34-120 y Av. Atahualpa, Quito, Ecuador (dirección de ejemplo)",
+  "moneda": "USD",
+  "zona_horaria": "America/Guayaquil",
+  "instagram": "@consultoriodental (por confirmar)",
+  "sillones": 3,
+  "color_primario": "#E4067F",
+  "color_secundario": "#0696B0",
+  "ciudad": "Quito"
+ },
+ "horario": [
+  {
+   "dia_semana": 1,
+   "abre": "08:00",
+   "cierra": "19:00",
+   "cerrado": false
+  },
+  {
+   "dia_semana": 2,
+   "abre": "08:00",
+   "cierra": "19:00",
+   "cerrado": false
+  },
+  {
+   "dia_semana": 3,
+   "abre": "08:00",
+   "cierra": "19:00",
+   "cerrado": false
+  },
+  {
+   "dia_semana": 4,
+   "abre": "08:00",
+   "cierra": "19:00",
+   "cerrado": false
+  },
+  {
+   "dia_semana": 5,
+   "abre": "08:00",
+   "cierra": "19:00",
+   "cerrado": false
+  },
+  {
+   "dia_semana": 6,
+   "abre": "09:00",
+   "cierra": "13:00",
+   "cerrado": false
+  },
+  {
+   "dia_semana": 0,
+   "abre": "",
+   "cierra": "",
+   "cerrado": true
+  }
+ ],
+ "reglas_reserva": {
+  "intervalo_min": 30,
+  "duracion_turno_min": 30,
+  "anticipacion_min_horas": 2,
+  "anticipacion_max_dias": 30,
+  "cancelacion_min_horas": 12,
+  "asignacion_automatica": "menos_turnos_del_dia",
+  "cupo_emergencia": true
+ },
+ "fidelizacion": null,
+ "usuarios_demo": [
+  {
+   "nombre": "Patricia Andrade",
+   "rol": "dueno",
+   "etiqueta": "Administrador",
+   "usuario": "admin",
+   "clave": "admin123"
+  },
+  {
+   "nombre": "Dra. Ana Peralta",
+   "rol": "profesional",
+   "profesional_id": "peralta",
+   "usuario": "aperalta",
+   "clave": "dentista123"
+  },
+  {
+   "nombre": "Dr. Esteban Vivas",
+   "rol": "profesional",
+   "profesional_id": "vivas",
+   "usuario": "evivas",
+   "clave": "dentista123"
+  },
+  {
+   "nombre": "Dra. María Fernanda Salazar",
+   "rol": "profesional",
+   "profesional_id": "salazar",
+   "usuario": "msalazar",
+   "clave": "dentista123"
+  },
+  {
+   "nombre": "Dr. Andrés Cevallos",
+   "rol": "profesional",
+   "profesional_id": "cevallos",
+   "usuario": "acevallos",
+   "clave": "dentista123"
+  },
+  {
+   "nombre": "Dra. Gabriela Paredes",
+   "rol": "profesional",
+   "profesional_id": "paredes",
+   "usuario": "gparedes",
+   "clave": "dentista123"
+  },
+  {
+   "nombre": "Dr. Diego Montalvo",
+   "rol": "profesional",
+   "profesional_id": "montalvo",
+   "usuario": "dmontalvo",
+   "clave": "dentista123"
+  },
+  {
+   "nombre": "Lucía Herrera",
+   "rol": "cliente",
+   "cliente_id": "p01",
+   "usuario": "0991234567",
+   "clave": "paciente123"
+  }
+ ],
+ "servicios": [
+  {
+   "id": "consulta",
+   "nombre": "Consulta y diagnóstico",
+   "categoria": "General",
+   "precio": 20,
+   "duracion_min": 30,
+   "descripcion": "Revisión completa, diagnóstico y plan de tratamiento",
+   "activo": true
+  },
+  {
+   "id": "emergencia",
+   "nombre": "Atención de emergencia",
+   "categoria": "Urgencias",
+   "precio": 35,
+   "duracion_min": 30,
+   "descripcion": "Alivio del dolor, control de sangrado o infección, diente roto o golpe. Incluye diagnóstico.",
+   "activo": true
+  },
+  {
+   "id": "limpieza",
+   "nombre": "Limpieza dental (profilaxis)",
+   "categoria": "Preventiva",
+   "precio": 30,
+   "duracion_min": 30,
+   "descripcion": "Remoción de placa y pulido",
+   "activo": true
+  },
+  {
+   "id": "destartraje",
+   "nombre": "Destartraje y profilaxis",
+   "categoria": "Preventiva",
+   "precio": 45,
+   "duracion_min": 60,
+   "descripcion": "Limpieza profunda con ultrasonido para sarro",
+   "activo": true
+  },
+  {
+   "id": "fluor",
+   "nombre": "Aplicación de flúor",
+   "categoria": "Preventiva",
+   "precio": 20,
+   "duracion_min": 30,
+   "descripcion": "Barniz de flúor para niños y adultos",
+   "activo": true
+  },
+  {
+   "id": "sellantes",
+   "nombre": "Sellantes (por pieza)",
+   "categoria": "Preventiva",
+   "precio": 15,
+   "duracion_min": 30,
+   "descripcion": "Protección de fosas y fisuras en molares",
+   "activo": true
+  },
+  {
+   "id": "resina_simple",
+   "nombre": "Restauración con resina simple",
+   "categoria": "Restauradora",
+   "precio": 35,
+   "duracion_min": 30,
+   "descripcion": "Curación de caries pequeña, una cara",
+   "activo": true
+  },
+  {
+   "id": "resina_comp",
+   "nombre": "Restauración con resina compuesta",
+   "categoria": "Restauradora",
+   "precio": 55,
+   "duracion_min": 60,
+   "descripcion": "Curación de caries de dos o más caras",
+   "activo": true
+  },
+  {
+   "id": "extraccion",
+   "nombre": "Extracción simple",
+   "categoria": "Cirugía",
+   "precio": 40,
+   "duracion_min": 30,
+   "descripcion": "Extracción de pieza erupcionada",
+   "activo": true
+  },
+  {
+   "id": "tercer_molar",
+   "nombre": "Extracción de tercer molar (muela del juicio)",
+   "categoria": "Cirugía",
+   "precio": 150,
+   "duracion_min": 90,
+   "descripcion": "Cirugía de cordal, incluye control a los 7 días",
+   "activo": true
+  },
+  {
+   "id": "endo_uni",
+   "nombre": "Endodoncia unirradicular",
+   "categoria": "Endodoncia",
+   "precio": 160,
+   "duracion_min": 60,
+   "descripcion": "Tratamiento de conducto en incisivos y caninos",
+   "activo": true
+  },
+  {
+   "id": "endo_multi",
+   "nombre": "Endodoncia multirradicular",
+   "categoria": "Endodoncia",
+   "precio": 260,
+   "duracion_min": 90,
+   "descripcion": "Tratamiento de conducto en premolares y molares",
+   "activo": true
+  },
+  {
+   "id": "blanqueamiento",
+   "nombre": "Blanqueamiento en consultorio",
+   "categoria": "Estética",
+   "precio": 180,
+   "duracion_min": 90,
+   "descripcion": "Sesión con gel de peróxido y lámpara LED",
+   "activo": true
+  },
+  {
+   "id": "carilla",
+   "nombre": "Carilla de resina (por pieza)",
+   "categoria": "Estética",
+   "precio": 90,
+   "duracion_min": 60,
+   "descripcion": "Mejora de forma y color de un diente",
+   "activo": true
+  },
+  {
+   "id": "corona",
+   "nombre": "Corona de porcelana",
+   "categoria": "Rehabilitación",
+   "precio": 380,
+   "duracion_min": 60,
+   "descripcion": "Preparación y toma de impresión; prueba en una segunda cita",
+   "activo": true
+  },
+  {
+   "id": "protesis",
+   "nombre": "Prótesis removible parcial",
+   "categoria": "Rehabilitación",
+   "precio": 420,
+   "duracion_min": 60,
+   "descripcion": "Toma de impresiones y registro de mordida",
+   "activo": true
+  },
+  {
+   "id": "brackets",
+   "nombre": "Instalación de brackets metálicos",
+   "categoria": "Ortodoncia",
+   "precio": 650,
+   "duracion_min": 90,
+   "descripcion": "Cementado de brackets superior e inferior",
+   "activo": true
+  },
+  {
+   "id": "control_orto",
+   "nombre": "Control de ortodoncia mensual",
+   "categoria": "Ortodoncia",
+   "precio": 50,
+   "duracion_min": 30,
+   "descripcion": "Cambio de ligas y ajuste de arcos",
+   "activo": true
+  },
+  {
+   "id": "odontopediatria",
+   "nombre": "Consulta odontopediátrica",
+   "categoria": "Odontopediatría",
+   "precio": 25,
+   "duracion_min": 30,
+   "descripcion": "Revisión y educación de higiene para niños",
+   "activo": true
+  },
+  {
+   "id": "rx_periapical",
+   "nombre": "Radiografía periapical",
+   "categoria": "Diagnóstico",
+   "precio": 10,
+   "duracion_min": 30,
+   "descripcion": "Radiografía digital de una zona",
+   "activo": true
+  }
+ ],
+ "profesionales": [
+  {
+   "id": "peralta",
+   "nombre": "Dra. Ana Peralta",
+   "alias": "Dra. Peralta",
+   "especialidad": "Odontología general y estética",
+   "comision_pct": 0,
+   "registro": "",
+   "color": "#E4067F",
+   "real": true,
+   "categorias": [
+    "General",
+    "Preventiva",
+    "Restauradora",
+    "Estética",
+    "Diagnóstico",
+    "Urgencias"
+   ],
+   "horario_semanal": {
+    "1": [
+     {
+      "inicio": "08:00",
+      "fin": "12:30"
+     },
+     {
+      "inicio": "14:00",
+      "fin": "18:00"
+     }
+    ],
+    "2": [
+     {
+      "inicio": "08:00",
+      "fin": "12:30"
+     },
+     {
+      "inicio": "14:00",
+      "fin": "18:00"
+     }
+    ],
+    "3": [
+     {
+      "inicio": "08:00",
+      "fin": "12:30"
+     },
+     {
+      "inicio": "14:00",
+      "fin": "18:00"
+     }
+    ],
+    "4": [
+     {
+      "inicio": "08:00",
+      "fin": "12:30"
+     },
+     {
+      "inicio": "14:00",
+      "fin": "18:00"
+     }
+    ],
+    "5": [
+     {
+      "inicio": "08:00",
+      "fin": "12:30"
+     },
+     {
+      "inicio": "14:00",
+      "fin": "18:00"
+     }
+    ],
+    "6": [
+     {
+      "inicio": "09:00",
+      "fin": "13:00"
+     }
+    ],
+    "0": []
+   }
+  },
+  {
+   "id": "vivas",
+   "nombre": "Dr. Esteban Vivas",
+   "alias": "Dr. Vivas",
+   "especialidad": "Odontología general y cirugía oral",
+   "comision_pct": 0,
+   "registro": "",
+   "color": "#0696B0",
+   "real": true,
+   "categorias": [
+    "General",
+    "Preventiva",
+    "Restauradora",
+    "Cirugía",
+    "Diagnóstico",
+    "Urgencias"
+   ],
+   "horario_semanal": {
+    "1": [
+     {
+      "inicio": "14:00",
+      "fin": "19:00"
+     }
+    ],
+    "2": [
+     {
+      "inicio": "08:00",
+      "fin": "12:30"
+     },
+     {
+      "inicio": "14:00",
+      "fin": "19:00"
+     }
+    ],
+    "3": [
+     {
+      "inicio": "14:00",
+      "fin": "19:00"
+     }
+    ],
+    "4": [
+     {
+      "inicio": "08:00",
+      "fin": "12:30"
+     },
+     {
+      "inicio": "14:00",
+      "fin": "19:00"
+     }
+    ],
+    "5": [
+     {
+      "inicio": "14:00",
+      "fin": "19:00"
+     }
+    ],
+    "6": [
+     {
+      "inicio": "09:00",
+      "fin": "13:00"
+     }
+    ],
+    "0": []
+   }
+  },
+  {
+   "id": "salazar",
+   "nombre": "Dra. María Fernanda Salazar",
+   "alias": "Dra. Salazar",
+   "especialidad": "Odontología general y estética",
+   "comision_pct": 0,
+   "registro": "MSP 1712-2014",
+   "color": "#B5468B",
+   "categorias": [
+    "General",
+    "Preventiva",
+    "Restauradora",
+    "Estética",
+    "Diagnóstico",
+    "Cirugía",
+    "Urgencias"
+   ],
+   "horario_semanal": {
+    "1": [
+     {
+      "inicio": "08:00",
+      "fin": "12:30"
+     },
+     {
+      "inicio": "14:00",
+      "fin": "18:00"
+     }
+    ],
+    "2": [
+     {
+      "inicio": "08:00",
+      "fin": "12:30"
+     },
+     {
+      "inicio": "14:00",
+      "fin": "18:00"
+     }
+    ],
+    "3": [
+     {
+      "inicio": "08:00",
+      "fin": "12:30"
+     }
+    ],
+    "4": [
+     {
+      "inicio": "08:00",
+      "fin": "12:30"
+     },
+     {
+      "inicio": "14:00",
+      "fin": "18:00"
+     }
+    ],
+    "5": [
+     {
+      "inicio": "08:00",
+      "fin": "12:30"
+     },
+     {
+      "inicio": "14:00",
+      "fin": "18:00"
+     }
+    ],
+    "6": [
+     {
+      "inicio": "09:00",
+      "fin": "13:00"
+     }
+    ],
+    "0": []
+   },
+   "real": false
+  },
+  {
+   "id": "cevallos",
+   "nombre": "Dr. Andrés Cevallos",
+   "alias": "Dr. Cevallos",
+   "especialidad": "Ortodoncia",
+   "comision_pct": 0,
+   "registro": "MSP 1708-2011",
+   "color": "#2F6FB5",
+   "categorias": [
+    "General",
+    "Ortodoncia",
+    "Diagnóstico",
+    "Preventiva"
+   ],
+   "horario_semanal": {
+    "1": [
+     {
+      "inicio": "15:00",
+      "fin": "19:00"
+     }
+    ],
+    "2": [],
+    "3": [
+     {
+      "inicio": "08:00",
+      "fin": "12:30"
+     },
+     {
+      "inicio": "15:00",
+      "fin": "19:00"
+     }
+    ],
+    "4": [],
+    "5": [
+     {
+      "inicio": "15:00",
+      "fin": "19:00"
+     }
+    ],
+    "6": [
+     {
+      "inicio": "09:00",
+      "fin": "13:00"
+     }
+    ],
+    "0": []
+   },
+   "real": false
+  },
+  {
+   "id": "paredes",
+   "nombre": "Dra. Gabriela Paredes",
+   "alias": "Dra. Paredes",
+   "especialidad": "Endodoncia y rehabilitación",
+   "comision_pct": 0,
+   "registro": "MSP 1719-2016",
+   "color": "#7B3FA0",
+   "categorias": [
+    "General",
+    "Endodoncia",
+    "Rehabilitación",
+    "Restauradora",
+    "Diagnóstico",
+    "Urgencias"
+   ],
+   "horario_semanal": {
+    "1": [
+     {
+      "inicio": "08:00",
+      "fin": "12:30"
+     }
+    ],
+    "2": [
+     {
+      "inicio": "08:00",
+      "fin": "12:30"
+     },
+     {
+      "inicio": "14:00",
+      "fin": "18:00"
+     }
+    ],
+    "3": [
+     {
+      "inicio": "14:00",
+      "fin": "18:00"
+     }
+    ],
+    "4": [
+     {
+      "inicio": "08:00",
+      "fin": "12:30"
+     },
+     {
+      "inicio": "14:00",
+      "fin": "18:00"
+     }
+    ],
+    "5": [
+     {
+      "inicio": "08:00",
+      "fin": "12:30"
+     }
+    ],
+    "6": [],
+    "0": []
+   },
+   "real": false
+  },
+  {
+   "id": "montalvo",
+   "nombre": "Dr. Diego Montalvo",
+   "alias": "Dr. Montalvo",
+   "especialidad": "Odontopediatría y cirugía oral",
+   "comision_pct": 0,
+   "registro": "MSP 1722-2018",
+   "color": "#F28C28",
+   "categorias": [
+    "General",
+    "Odontopediatría",
+    "Cirugía",
+    "Preventiva",
+    "Diagnóstico",
+    "Urgencias"
+   ],
+   "horario_semanal": {
+    "1": [
+     {
+      "inicio": "14:00",
+      "fin": "18:00"
+     }
+    ],
+    "2": [
+     {
+      "inicio": "15:00",
+      "fin": "19:00"
+     }
+    ],
+    "3": [
+     {
+      "inicio": "08:00",
+      "fin": "12:30"
+     },
+     {
+      "inicio": "14:00",
+      "fin": "18:00"
+     }
+    ],
+    "4": [
+     {
+      "inicio": "15:00",
+      "fin": "19:00"
+     }
+    ],
+    "5": [
+     {
+      "inicio": "08:00",
+      "fin": "12:30"
+     },
+     {
+      "inicio": "14:00",
+      "fin": "18:00"
+     }
+    ],
+    "6": [
+     {
+      "inicio": "09:00",
+      "fin": "13:00"
+     }
+    ],
+    "0": []
+   },
+   "real": false
+  }
+ ],
+ "clientes": [
+  {
+   "id": "p01",
+   "nombre": "Lucía Herrera",
+   "telefono": "0991234567",
+   "notas": "Alergia a la penicilina",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "lucia1@correo.ec"
+  },
+  {
+   "id": "p02",
+   "nombre": "Carlos Mendoza",
+   "telefono": "0992605924",
+   "notas": "",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "carlos2@correo.ec"
+  },
+  {
+   "id": "p03",
+   "nombre": "Valentina Ruiz",
+   "telefono": "0993977281",
+   "notas": "Usa brackets desde marzo 2026",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "valentina3@correo.ec"
+  },
+  {
+   "id": "p04",
+   "nombre": "Jorge Castillo",
+   "telefono": "0995348638",
+   "notas": "Sensibilidad dental al frío",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "jorge4@correo.ec"
+  },
+  {
+   "id": "p05",
+   "nombre": "Ana Belén Torres",
+   "telefono": "0996719995",
+   "notas": "Hipertensa controlada",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "ana5@correo.ec"
+  },
+  {
+   "id": "p06",
+   "nombre": "Santiago Vega",
+   "telefono": "0998091352",
+   "notas": "",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "santiago6@correo.ec"
+  },
+  {
+   "id": "p07",
+   "nombre": "Camila Ortiz",
+   "telefono": "0999462709",
+   "notas": "",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "camila7@correo.ec"
+  },
+  {
+   "id": "p08",
+   "nombre": "Luis Guerrero",
+   "telefono": "0900834066",
+   "notas": "Diabético tipo 2",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "luis8@correo.ec"
+  },
+  {
+   "id": "p09",
+   "nombre": "Daniela Proaño",
+   "telefono": "0902205423",
+   "notas": "Embarazo de 5 meses: evitar rayos X",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "daniela9@correo.ec"
+  },
+  {
+   "id": "p10",
+   "nombre": "Mateo Jaramillo",
+   "telefono": "0903576780",
+   "notas": "",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "mateo10@correo.ec"
+  },
+  {
+   "id": "p11",
+   "nombre": "Paula Benítez",
+   "telefono": "0904948137",
+   "notas": "",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "paula11@correo.ec"
+  },
+  {
+   "id": "p12",
+   "nombre": "Fernando Chávez",
+   "telefono": "0906319494",
+   "notas": "Bruxismo, usa férula nocturna",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "fernando12@correo.ec"
+  },
+  {
+   "id": "p13",
+   "nombre": "Isabella Morales",
+   "telefono": "0907690851",
+   "notas": "",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "isabella13@correo.ec"
+  },
+  {
+   "id": "p14",
+   "nombre": "Ricardo Almeida",
+   "telefono": "0909062208",
+   "notas": "",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "ricardo14@correo.ec"
+  },
+  {
+   "id": "p15",
+   "nombre": "Sofía Navarrete",
+   "telefono": "0910433565",
+   "notas": "",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "sofia15@correo.ec"
+  },
+  {
+   "id": "p16",
+   "nombre": "Martín Pazmiño",
+   "telefono": "0911804922",
+   "notas": "Niño de 8 años, viene con su mamá",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "martin16@correo.ec"
+  },
+  {
+   "id": "p17",
+   "nombre": "Gabriela Rosero",
+   "telefono": "0913176279",
+   "notas": "",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "gabriela17@correo.ec"
+  },
+  {
+   "id": "p18",
+   "nombre": "Esteban Villacrés",
+   "telefono": "0914547636",
+   "notas": "",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "esteban18@correo.ec"
+  },
+  {
+   "id": "p19",
+   "nombre": "Carolina Espinosa",
+   "telefono": "0915918993",
+   "notas": "",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "carolina19@correo.ec"
+  },
+  {
+   "id": "p20",
+   "nombre": "Tomás Arias",
+   "telefono": "0917290350",
+   "notas": "",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "tomas20@correo.ec"
+  },
+  {
+   "id": "p21",
+   "nombre": "María José Cárdenas",
+   "telefono": "0918661707",
+   "notas": "",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "maria21@correo.ec"
+  },
+  {
+   "id": "p22",
+   "nombre": "Sebastián Larrea",
+   "telefono": "0920033064",
+   "notas": "",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "sebastian22@correo.ec"
+  },
+  {
+   "id": "p23",
+   "nombre": "Emilia Cueva",
+   "telefono": "0921404421",
+   "notas": "Ansiedad dental: explicar cada paso",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "emilia23@correo.ec"
+  },
+  {
+   "id": "p24",
+   "nombre": "Juan Pablo Ayala",
+   "telefono": "0922775778",
+   "notas": "",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "juan24@correo.ec"
+  },
+  {
+   "id": "p25",
+   "nombre": "Verónica Lozada",
+   "telefono": "0924147135",
+   "notas": "",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "verónica25@correo.ec"
+  },
+  {
+   "id": "p26",
+   "nombre": "Nicolás Burbano",
+   "telefono": "0925518492",
+   "notas": "",
+   "visitas": 0,
+   "gasto_total": 0,
+   "sellos": 0,
+   "email": "nicolas26@correo.ec"
+  }
+ ],
+ "productos": [],
+ "citas_hoy": [],
+ "nota": "Datos ficticios para demo. Precios referenciales en USD para Quito (dic 2026), editables por el administrador. Cada turno dura 30 minutos; un tratamiento largo ocupa turnos consecutivos (duracion_min / 30). Dra. Ana Peralta y Dr. Esteban Vivas son dentistas reales del consultorio (dato de Cesar 2026-12-04); su especialidad y horario son supuestos a confirmar. Los otros 4 son ficticios.",
+ "sintomas_emergencia": [
+  "Dolor intenso",
+  "Hinchazón de cara o encía",
+  "Sangrado que no para",
+  "Golpe o diente roto o flojo",
+  "Se cayó una corona o prótesis",
+  "Brackets o alambre que lastima",
+  "Otro"
+ ]
+}

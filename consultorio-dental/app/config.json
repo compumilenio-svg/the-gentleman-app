@@ -1,0 +1,79 @@
+{
+ "id": "consultorio-dental",
+ "nombre": "Consultorio Dental",
+ "corto": "Consultorio",
+ "descripcion": "Reserva tu turno con nuestros dentistas. Agenda, pacientes y emergencias del consultorio.",
+ "titulo": "Consultorio Dental",
+ "term": {
+  "profesional": "Dentista",
+  "profesionales": "Dentistas",
+  "cita": "Turno",
+  "cliente": "Paciente",
+  "puesto": "Sillón",
+  "servicio": "Tratamiento",
+  "servicios": "Tratamientos",
+  "clientes": "Pacientes",
+  "citas": "Turnos"
+ },
+ "marca": {
+  "colorPrimario": "#E4067F",
+  "colorSecundario": "#0696B0",
+  "colorPrimarioClaro": "#fde7f2",
+  "colorSecundarioClaro": "#e2f4f8",
+  "logoArchivo": "marcas/assets/consultorio-dental-logo.png",
+  "iconoArchivo": "marcas/assets/consultorio-dental-icono.png"
+ },
+ "fondo": "#F5F7FA",
+ "semillaAleatoria": 20261204,
+ "pesos": {
+  "consulta": 5,
+  "limpieza": 5,
+  "control_orto": 8,
+  "resina_simple": 4,
+  "odontopediatria": 4,
+  "rx_periapical": 2
+ },
+ "notasClinicas": {
+  "General": [
+   "Caries incipiente en 36; se programa resina.",
+   "Encías sanas. Control en 6 meses.",
+   "Se solicita radiografía periapical de 46 por dolor a la masticación."
+  ],
+  "Preventiva": [
+   "Profilaxis completa. Placa moderada en sector posterior; se refuerza uso de hilo dental.",
+   "Destartraje supragingival. Leve sangrado al sondaje; control en 3 meses.",
+   "Aplicación de flúor barniz. Sin novedades."
+  ],
+  "Restauradora": [
+   "Resina en 15 cara mesial. Ajuste oclusal correcto.",
+   "Resina compuesta en 26 (MO). Paciente refiere leve sensibilidad; se indica pasta desensibilizante."
+  ],
+  "Cirugía": [
+   "Extracción de 48 sin complicaciones. Indicaciones posoperatorias entregadas; control en 7 días.",
+   "Exodoncia simple de 14 por indicación ortodóntica."
+  ],
+  "Endodoncia": [
+   "Primera sesión de endodoncia en 36: apertura, conductometría y medicación intraconducto.",
+   "Obturación de conductos en 11. Se deriva para corona."
+  ],
+  "Estética": [
+   "Blanqueamiento en consultorio: de A3 a A1. Evitar café y vino tinto 48 h.",
+   "Carilla de resina en 21. Paciente conforme con el color."
+  ],
+  "Rehabilitación": [
+   "Preparación de 46 para corona y toma de impresión. Provisional cementado.",
+   "Registro de mordida para prótesis parcial superior."
+  ],
+  "Ortodoncia": [
+   "Cambio de arco a 0.016 NiTi y ligas. Buena higiene.",
+   "Control mensual: cierre de espacios progresando; se colocan cadenas elásticas."
+  ],
+  "Odontopediatría": [
+   "Niño colaborador. Sellantes indicados en 16 y 26.",
+   "Control de higiene con revelador de placa; se enseña técnica de cepillado a la mamá."
+  ],
+  "Diagnóstico": [
+   "Radiografía periapical de 36: lesión cariosa profunda sin compromiso periapical."
+  ]
+ }
+}

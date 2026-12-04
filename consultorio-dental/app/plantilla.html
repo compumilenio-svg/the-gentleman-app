@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITULO__</title>
+<style>
+:root{--p:#E4067F;--s:#0696B0;--p-l:#fde7f2;--s-l:#e2f4f8;--bg:#f5f7fa;--tx:#1d2433;--mu:#667085;--bd:#e3e7ee;--ok:#16935a;--wa:#c77d00;--er:#cf2f3d;--r:12px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--tx);background:var(--bg);font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+h1{font-size:1.45rem;margin:0 0 4px}h2{font-size:1.1rem;margin:0 0 10px}h3{font-size:1rem;margin:0 0 8px}
+.mu{color:var(--mu)}.sm{font-size:.85rem}.xs{font-size:.76rem}.b{font-weight:600}.r{text-align:right}.nowrap{white-space:nowrap}
+.btn{border:1px solid transparent;border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600;background:#fff;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--tx);min-height:40px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-p{background:var(--p);color:#fff}.btn-p:hover:not(:disabled){filter:brightness(.93)}
+.btn-s{background:var(--s);color:#fff}.btn-s:hover:not(:disabled){filter:brightness(.93)}
+.btn-o{border-color:var(--bd)}.btn-o:hover{border-color:var(--s);color:var(--s)}
+.btn-d{border-color:#f3c5ca;color:var(--er)}.btn-d:hover{background:#fdf0f1}
+.btn-ok{border-color:#bfe6d2;color:var(--ok)}.btn-ok:hover{background:#eefaf3}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-sm{padding:5px 10px;min-height:32px;font-size:.85rem;border-radius:8px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:#fff;border:1px solid var(--bd);border-radius:var(--r);padding:16px}
+.kpi .v{font-size:1.6rem;font-weight:700}.kpi .l{color:var(--mu);font-size:.85rem}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.75rem;font-weight:600;white-space:nowrap}
+.e-reservado{background:var(--s-l);color:#04677a}.e-atendido{background:#e6f6ee;color:var(--ok)}.e-no_asistio{background:#fff2dc;color:var(--wa)}.e-cancelado{background:#f1f2f5;color:#7a8191}
+.chip{border:1px solid var(--bd);border-radius:999px;padding:7px 13px;background:#fff;cursor:pointer;font-weight:600;font-size:.9rem}
+.chip.on{background:var(--p);border-color:var(--p);color:#fff}.chip:disabled{opacity:.4;cursor:not-allowed}
+.tag{display:inline-block;background:#f1f3f7;border-radius:6px;padding:1px 7px;font-size:.75rem;margin:2px 3px 2px 0}
+label.f{display:block;font-size:.83rem;font-weight:600;margin:10px 0 4px;color:#3b4456}
+input.i,select.i,textarea.i{width:100%;border:1px solid var(--bd);border-radius:9px;padding:9px 11px;background:#fff}
+input.i:focus,select.i:focus,textarea.i:focus{outline:2px solid var(--s-l);border-color:var(--s)}
+table.t{width:100%;border-collapse:collapse}table.t th{text-align:left;font-size:.78rem;color:var(--mu);font-weight:600;padding:8px;border-bottom:1px solid var(--bd)}table.t td{padding:8px;border-bottom:1px solid #f0f2f5;vertical-align:middle}
+.tw{overflow-x:auto}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,var(--p-l),var(--s-l))}
+.login .box{background:#fff;border-radius:18px;box-shadow:0 10px 40px rgba(20,30,60,.12);width:100%;max-width:440px;padding:26px}
+.login img{display:block;margin:0 auto 8px;max-width:210px}
+.demo-acc{display:grid;gap:8px;margin-top:8px}
+.demo-acc button{display:flex;justify-content:space-between;align-items:center;text-align:left;border:1px solid var(--bd);border-radius:10px;background:#fafbfc;padding:9px 12px;cursor:pointer}
+.demo-acc button:hover{border-color:var(--p)}
+.rol{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:999px}
+.rol-admin{background:var(--p-l);color:var(--p)}.rol-dentista{background:var(--s-l);color:#04677a}.rol-paciente{background:#eef0ff;color:#4a4fc2}
+/* shell */
+.shell{display:grid;grid-template-columns:256px 1fr;min-height:100vh}
+.side{background:#fff;border-right:1px solid var(--bd);padding:16px 12px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 6px 14px;border-bottom:1px solid var(--bd);margin-bottom:10px}
+.brand img{width:42px;height:42px;object-fit:contain}.brand .n{font-weight:700;line-height:1.15}.brand .n span{color:var(--s);display:block}
+.nav a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;color:var(--tx);text-decoration:none;font-weight:500;cursor:pointer;margin-bottom:2px}
+.nav a:hover{background:#f4f6f9}.nav a.on{background:var(--p-l);color:var(--p);font-weight:700}
+.nav svg{width:19px;height:19px;flex:none}
+.who{margin-top:auto;border-top:1px solid var(--bd);padding-top:12px;font-size:.88rem}
+.main{padding:22px 26px 60px;max-width:1240px;width:100%;min-width:0}
+.top{display:none}
+.demo-bar{background:#fff7e0;border:1px solid #f4dfa3;color:#6b5200;border-radius:10px;padding:8px 12px;font-size:.83rem;margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ph{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+@media(max-width:860px){
+ .shell{grid-template-columns:1fr}
+ .side{position:fixed;z-index:40;left:0;top:0;width:270px;transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.2)}
+ .side.open{transform:none}
+ .scrim{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:35;display:none}.scrim.open{display:block}
+ .top{display:flex;align-items:center;gap:10px;background:#fff;border-bottom:1px solid var(--bd);padding:8px 12px;position:sticky;top:0;z-index:30}
+ .top img{width:32px;height:32px}
+ .main{padding:14px 12px 60px}
+}
+/* agenda */
+.ag{border-collapse:separate;border-spacing:0;width:100%;min-width:560px;table-layout:fixed}
+.ag th{position:sticky;top:0;background:#fff;z-index:2;padding:8px 6px;font-size:.82rem;border-bottom:2px solid var(--bd);text-align:left}
+.ag td{height:46px;max-height:46px;border-bottom:1px solid #eef0f4;border-left:1px solid #eef0f4;padding:2px 4px;vertical-align:top;font-size:.8rem}
+.ag td.h{width:58px;color:var(--mu);font-size:.75rem;border-left:none;text-align:right;padding-right:8px}
+.ag td.off{background:repeating-linear-gradient(45deg,#f6f7f9,#f6f7f9 6px,#eff1f4 6px,#eff1f4 12px)}
+.ag td.free{cursor:pointer}.ag td.free:hover{background:var(--s-l)}
+.ag td.free:hover::after{content:"+ Agendar";color:var(--s);font-weight:600;font-size:.75rem}
+.ag td.nowline{box-shadow:inset 0 2px 0 var(--er)}
+.tb{border-radius:7px;padding:2px 7px;box-sizing:border-box;cursor:pointer;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 13%,#fff);overflow:hidden}
+.tb:hover{filter:brightness(.97)}.tb .n{font-weight:700;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb .x{font-size:.72rem;color:#4b5263;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb.cx{opacity:.45;text-decoration:line-through}.tb.warn{outline:2px dashed var(--er)}
+.slot-list .it{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #f0f2f5}
+.slot-list .hr{width:60px;font-weight:700}
+.slot-list .lib{color:#9aa1af;font-size:.85rem}
+/* wizard */
+.steps{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}.steps div{flex:1;min-width:90px;font-size:.78rem;color:var(--mu);border-top:3px solid var(--bd);padding-top:5px}
+.steps div.on{border-color:var(--p);color:var(--p);font-weight:700}.steps div.ok{border-color:var(--s);color:var(--s)}
+.opt{border:1.5px solid var(--bd);border-radius:12px;padding:12px 14px;background:#fff;cursor:pointer;text-align:left;width:100%;display:flex;gap:12px;align-items:center}
+.opt:hover{border-color:var(--s)}.opt.on{border-color:var(--p);background:var(--p-l)}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.day{flex:none;width:74px;border:1.5px solid var(--bd);border-radius:12px;background:#fff;padding:8px 4px;text-align:center;cursor:pointer}
+.day .d1{font-size:.75rem;color:var(--mu)}.day .d2{font-size:1.25rem;font-weight:700}.day .d3{font-size:.68rem;color:var(--s);font-weight:600}
+.day.on{border-color:var(--p);background:var(--p-l)}.day:disabled{opacity:.45;cursor:not-allowed}.day:disabled .d3{color:var(--mu)}
+.hours{display:flex;flex-wrap:wrap;gap:8px}
+.sum{background:#fafbfc;border:1px solid var(--bd);border-radius:12px;padding:14px}
+.sum div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.ok-box{text-align:center;padding:26px 10px}.ok-box .ic{width:64px;height:64px;border-radius:50%;background:#e6f6ee;color:var(--ok);display:grid;place-items:center;margin:0 auto 10px;font-size:34px}
+.auto{background:var(--s-l);color:#04677a;border-radius:10px;padding:9px 12px;font-size:.88rem;margin-top:10px}
+/* modal & toast */
+#modal .bk{position:fixed;inset:0;background:rgba(15,20,35,.45);z-index:60;display:grid;place-items:center;padding:14px}
+#modal .mb{background:#fff;border-radius:16px;max-width:620px;width:100%;max-height:92vh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:80;display:grid;gap:8px}
+#toast div{background:#1d2433;color:#fff;padding:10px 16px;border-radius:10px;font-size:.9rem;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:90vw}
+#toast div.err{background:var(--er)}
+.sched td,.sched th{padding:6px 8px;font-size:.85rem}
+.alert{background:#fdf0f1;border:1px solid #f3c5ca;color:#8e1f2a;border-radius:10px;padding:10px 12px;font-size:.88rem;margin-bottom:14px}
+.empty{color:var(--mu);text-align:center;padding:24px 10px}
+.urg-tag{display:inline-block;background:var(--er);color:#fff;border-radius:5px;font-size:.62rem;font-weight:700;padding:0 5px;margin-right:4px;vertical-align:1px}
+.tb.urg{border-left-color:var(--er)!important;background:#fdeef0}
+.em-box{border:1.5px solid #f3c5ca;background:#fff6f7;border-radius:14px;padding:16px}
+.btn-em{background:var(--er);color:#fff}.btn-em:hover{filter:brightness(.93)}
+.nav .cnt{margin-left:auto;background:var(--er);color:#fff;border-radius:999px;font-size:.72rem;padding:0 7px;font-weight:700}
+.loading{min-height:100vh;display:grid;place-items:center;color:var(--mu)}
+.hl{background:var(--p-l);border-radius:12px;padding:16px;border:1px solid #f7c2dc}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="modal"></div><div id="toast"></div>
+<script>const CONFIG=/*__CONFIG__*/null;</script>
+<script>/*__MOTOR__*/</script>
+<script>
+(function(){
+"use strict";
+const C=CONFIG, T=C.term, MODO=C.modo||"demo", SLOT=C.slot||30;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+let DB={};  // lo que el usuario puede ver (viene del servidor o de la demo local)
+const M=crearMotor(()=>DB,{slot:SLOT,term:T});
+const {toMin,toH,addDays,getD,getTr,ausencia,bloques,turnosDe,solapa,enHorario,libre,pacienteOcupado,minInicio,horasDentista,habilitados,horasCualquiera,carga,asignar,validar,fueraDeHorario,puedeCancelar,esCupoEmergencia,primerEmergencia,afectados}=M;
+const hoy=reloj.hoy, ahoraMin=reloj.ahoraMin;
+const getP=id=>(DB.pacientes||[]).find(p=>p.id===id);
+const parse=s=>{const p=s.split("-").map(Number);return new Date(p[0],p[1]-1,p[2])};
+const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"],DC=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const fFecha=s=>{const d=parse(s);return DIAS[d.getDay()]+" "+d.getDate()+" de "+MESES[d.getMonth()]};
+const fCorta=s=>{const d=parse(s);return DC[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1)};
+const usd=n=>"$"+Number(n||0).toFixed(2);
+const durTxt=n=>n+" turno"+(n>1?"s":"")+" · "+(n*SLOT)+" min";
+const iniciales=n=>n.replace(/^(Dra?\.)\s*/,"").split(" ").filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+const ESTADO={reservado:"Reservado",atendido:"Atendido",no_asistio:"No asistió",cancelado:"Cancelado"};
+const wa=(tel,msg)=>"https://wa.me/593"+String(tel||"").replace(/\D/g,"").replace(/^0/,"")+"?text="+encodeURIComponent(msg);
+const ORDEN_DIAS=[1,2,3,4,5,6,0];
+const urgTr=()=>(DB.tratamientos||[]).find(t=>t.categoria==="Urgencias"&&t.activo);
+const esUrg=t=>t.tipo==="emergencia";
+const haceTxt=iso=>{const m=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/60000));return m<60?"hace "+m+" min":m<1440?"hace "+Math.round(m/60)+" h":"hace "+Math.round(m/1440)+" días"};
+
+/* ---------- conexión: servidor (nube) o demo guardada en el navegador ---------- */
+async function pedir(met,url,body){
+  let r;try{r=await fetch(url,{method:met,credentials:"same-origin",headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined})}catch(e){throw new Error("Sin conexión. Revisa tu internet.")}
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error(j.error||"Ocurrió un error. Intenta de nuevo.");
+  return j;
+}
+const NUBE={
+  iniciar:()=>pedir("GET","/api/estado"),
+  entrar:(usuario,clave)=>pedir("POST","/api/entrar",{usuario,clave}),
+  registro:o=>pedir("POST","/api/registro",o),
+  salir:()=>pedir("POST","/api/salir",{}),
+  clave:(actual,nueva)=>pedir("POST","/api/clave",{actual,nueva}),
+  accion:(accion,datos)=>pedir("POST","/api/accion",{accion,datos}),
+  resetClave:id=>pedir("POST","/api/usuario-reset",{id}),
+  limpiar:o=>pedir("POST","/api/limpiar",o),
+  misDatos:()=>pedir("POST","/api/cuenta/datos",{}),
+  eliminarCuenta:clave=>pedir("POST","/api/cuenta/eliminar",{clave})
+};
+const LOCAL=(function(){
+  if(MODO==="nube")return null;
+  const KEY="appmini-"+C.id+"-v3";let BD,ses=null;
+  const nuevoId=p=>p+(BD.seq++);
+  const MB=crearMotor(()=>BD,{slot:SLOT,term:T});
+  const ROL={dueno:"admin",profesional:"dentista",cliente:"paciente"};
+  function nueva(){
+    BD=sembrar(C.semilla);
+    BD.usuarios=C.semilla.usuarios_demo.map((u,i)=>({id:"u"+(i+1),usuario:u.usuario,clave:u.clave,nombre:u.nombre,rol:ROL[u.rol],ref:u.profesional_id||u.cliente_id||null,demo:true}));
+    generarDemo(BD,MB,{semillaAleatoria:C.semillaAleatoria,notasClinicas:C.notasClinicas,pesos:C.pesos,pacienteDemo:(C.semilla.usuarios_demo.find(u=>u.rol==="cliente")||{}).cliente_id},nuevoId);
+    guardar();
+  }
+  function guardar(){try{localStorage.setItem(KEY,JSON.stringify(BD));localStorage.setItem(KEY+"-s",ses||"")}catch(e){}}
+  try{const x=localStorage.getItem(KEY);if(x){BD=JSON.parse(x);ses=localStorage.getItem(KEY+"-s")||null}}catch(e){}
+  if(!BD)nueva();
+  const yo=()=>ses&&BD.usuarios.find(u=>u.id===ses);
+  const est=extra=>{const u=yo();const v=vista(BD,MB,u||null,u&&u.rol==="admin"?{usuarios:BD.usuarios.map(x=>({id:x.id,usuario:x.usuario,nombre:x.nombre,rol:x.rol,demo:!!x.demo}))}:null);
+    v.demoCuentas=BD.demo?BD.usuarios.filter(x=>x.demo).map(x=>({usuario:x.usuario,clave:x.clave,nombre:x.nombre,rol:x.rol})):[];return Object.assign({estado:v},extra||{})};
+  const ok=f=>async(...a)=>{const r=f(...a);guardar();return est(r)};
+  return {
+    iniciar:ok(()=>{}),
+    entrar:ok((us,cl)=>{const u=BD.usuarios.find(x=>x.usuario.toLowerCase()===String(us).trim().toLowerCase()&&x.clave===cl);if(!u)throw new Error("Usuario o clave incorrectos.");ses=u.id}),
+    registro:ok(o=>{
+      const n=String(o.nombre||"").trim(),t=String(o.telefono||"").trim();
+      if(n.length<5)throw new Error("Escribe nombre y apellido.");if(!/^09\d{8}$/.test(t))throw new Error("Celular no válido (09XXXXXXXX).");if(String(o.clave||"").length<6)throw new Error("La clave debe tener al menos 6 caracteres.");
+      if(BD.usuarios.some(u=>u.usuario===t))throw new Error("Ya existe una cuenta con ese celular. Ingresa con tu clave.");
+      let p=BD.pacientes.find(x=>x.telefono===t);if(!p){p={id:nuevoId("p"),nombre:n,telefono:t,email:String(o.email||""),notas:"",creado:hoy()};BD.pacientes.push(p)}
+      const u={id:nuevoId("u"),usuario:t,clave:o.clave,nombre:n,rol:"paciente",ref:p.id};BD.usuarios.push(u);ses=u.id}),
+    salir:ok(()=>{ses=null}),
+    clave:ok((a,n)=>{const u=yo();if(a!==u.clave)throw new Error("La clave actual no coincide.");if(String(n).length<6)throw new Error("La nueva clave debe tener al menos 6 caracteres.");u.clave=n;u.demo=false}),
+    accion:ok((a,d)=>{const u=yo();if(!u)throw new Error("Inicia sesión.");
+      return ejecutar(BD,MB,u,a,d,{nuevoId,
+        crearCuentaDentista:(ref,nombre)=>{const b=nombre.toLowerCase().replace(/^dra?\.\s*/,"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(" ");let us=(b[0][0]+(b[1]||b[0])).replace(/[^a-z]/g,""),k=1,base=us;while(BD.usuarios.some(x=>x.usuario===us))us=base+(++k);BD.usuarios.push({id:nuevoId("u"),usuario:us,clave:"dentista123",nombre,rol:"dentista",ref});return {usuario:us,clave:"dentista123"}},
+        cambiarUsuario:(uu,tel)=>{if(BD.usuarios.some(x=>x.usuario===tel&&x.id!==uu.id))throw new Error("Ese celular ya tiene otra cuenta.");uu.usuario=tel},
+        cambiarNombre:(uu,n)=>{uu.nombre=n}})}),
+    resetClave:ok(id=>{if(yo().rol!=="admin")throw new Error("Solo el administrador.");const u=BD.usuarios.find(x=>x.id===id);const c=u.rol==="dentista"?"dentista123":u.rol==="paciente"?"paciente123":"admin123";u.clave=c;return {clave:c,nombre:u.nombre}}),
+    reiniciar:async()=>{localStorage.removeItem(KEY);const s0=ses;nueva();ses=BD.usuarios.some(u=>u.id===s0)?s0:null;guardar();return est()}
+  };
+})();
+const RED=MODO==="nube"?NUBE:LOCAL;
+async function hacer(prom,okMsg,cerrarModal){
+  try{const r=await prom;if(r&&r.estado)DB=r.estado;if(cerrarModal!==false)modal("");render();if(okMsg)toast(typeof okMsg==="function"?okMsg(r):okMsg);return r}
+  catch(e){toast(e.message||"Ocurrió un error.",1);return null}
+}
+
+/* ---------- sesión y navegación ---------- */
+let S={user:null,view:null,arg:null,menu:false};
+const MENUS={
+  admin:[["resumen","Resumen","home"],["agenda","Agenda","cal"],["emergencias","Emergencias","alert"],["nuevo","Nuevo turno","plus"],["dentistas",T.profesionales+" y horarios","users"],["tratamientos",T.servicios+" y precios","tag"],["pacientes",T.clientes,"user"],["usuarios","Usuarios y accesos","key"],["config","Configuración","gear"]],
+  dentista:[["miagenda","Mi agenda","cal"],["misemana","Mi semana","grid"],["mispacientes","Mis "+T.clientes.toLowerCase(),"user"],["mihorario","Mi horario","clock"],["tratamientos",T.servicios+" y precios","tag"],["perfil","Mi perfil","gear"]],
+  paciente:[["inicio","Inicio","home"],["reservar","Reservar turno","plus"],["emergencia","Emergencia","alert"],["misturnos","Mis turnos","cal"],["tratamientos",T.servicios+" y precios","tag"],["equipo","Nuestros "+T.profesionales.toLowerCase(),"users"],["perfil","Mi perfil","gear"]]
+};
+const EXTRA={admin:["ficha"],dentista:["ficha"],paciente:[]};
+const ROLN={admin:"Administrador",dentista:T.profesional,paciente:T.cliente};
+const IC={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.3 0 4 1.5 4.6 4"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/>',key:'<circle cx="8" cy="14" r="4"/><path d="M11 11l9-9M17 5l3 3M14 8l2 2"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',out:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/>',menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>'};
+const icon=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>';
+function me(){return DB.yo||null}
+function go(v,arg){S.view=v;S.arg=arg==null?null:arg;S.menu=false;if(v==="reservar"||v==="nuevo"){if(!(arg&&arg.keep))W=nuevoWizard(arg)}render();window.scrollTo(0,0)}
+function toast(m,err){const d=document.createElement("div");d.textContent=m;if(err)d.className="err";$("#toast").appendChild(d);setTimeout(()=>d.remove(),err?4200:2600)}
+function modal(h){$("#modal").innerHTML=h?'<div class="bk" onclick="if(event.target===this)A.cerrar()"><div class="mb">'+h+'</div></div>':""}
+
+/* ---------- login ---------- */
+function vLogin(){
+  const cuentas=DB.demoCuentas||[];
+  return '<div class="login"><div class="box"><img src="'+C.logo+'" alt="'+esc(DB.negocio.nombre)+'">'+
+  '<p class="mu sm" style="text-align:center;margin:0 0 14px">'+esc(DB.negocio.eslogan||"")+'</p>'+
+  (S.registro?vRegistro():
+  '<form onsubmit="A.login(event)" autocomplete="on"><label class="f">Usuario o celular</label><input class="i" id="lu" autocomplete="username" required>'+
+  '<label class="f">Clave</label><input class="i" id="lc" type="password" autocomplete="current-password" required>'+
+  '<button class="btn btn-p" style="width:100%;justify-content:center;margin-top:14px">Ingresar</button></form>'+
+  '<p class="sm" style="text-align:center;margin:10px 0 0">¿'+T.cliente+' nuevo? <a href="#" onclick="A.reg(true);return false" style="color:var(--p);font-weight:600">Crea tu cuenta</a></p>'+
+  (cuentas.length?'<div style="margin-top:18px;border-top:1px dashed var(--bd);padding-top:12px"><div class="b sm">Credenciales de demo</div><div class="xs mu">Toca una cuenta para entrar con ella.</div><div class="demo-acc">'+
+  cuentas.map((u,i)=>'<button onclick="A.demo('+i+')"><span><b>'+esc(u.nombre)+'</b><br><span class="xs mu">'+esc(u.usuario)+' · '+esc(u.clave)+'</span></span><span class="rol rol-'+u.rol+'">'+ROLN[u.rol]+'</span></button>').join("")+
+  '</div></div>':""))+(MODO==="nube"?'<p class="xs mu" style="text-align:center;margin:14px 0 0"><a href="/privacidad.html" target="_blank" rel="noopener" style="color:inherit">Aviso de privacidad</a></p>':"")+'</div></div>';
+}
+function vRegistro(){
+  return '<h2>Crear cuenta de '+T.cliente.toLowerCase()+'</h2><form onsubmit="A.registrar(event)">'+
+  '<label class="f">Nombre y apellido</label><input class="i" id="rn" required minlength="5">'+
+  '<label class="f">Celular (será tu usuario)</label><input class="i" id="rt" required pattern="09[0-9]{8}" placeholder="09XXXXXXXX" inputmode="numeric">'+
+  '<label class="f">Correo (opcional)</label><input class="i" id="re" type="email">'+
+  '<label class="f">Clave</label><input class="i" id="rc" type="password" required minlength="6">'+
+  '<label class="sm row" style="margin-top:10px;gap:6px;align-items:flex-start"><input type="checkbox" required style="margin-top:3px"> Acepto que el consultorio guarde mis datos para gestionar mis turnos'+(MODO==="nube"?' (<a href="/privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a>)':"")+'.</label>'+
+  '<div class="row" style="margin-top:14px"><button type="button" class="btn btn-o" onclick="A.reg(false)">Volver</button><span class="sp"></span><button class="btn btn-p">Crear cuenta</button></div></form>';
+}
+
+/* ---------- shell ---------- */
+function render(){
+  const u=me();
+  if(!u){$("#app").innerHTML=vLogin();return}
+  const menu=MENUS[u.rol];
+  if(!S.view||(!menu.some(m=>m[0]===S.view)&&EXTRA[u.rol].indexOf(S.view)<0))S.view=menu[0][0];
+  const V={emergencia:vEmergencia,emergencias:vEmergencias,resumen:vResumen,agenda:vAgenda,nuevo:vWizard,dentistas:vDentistas,tratamientos:vTratamientos,pacientes:vPacientes,usuarios:vUsuarios,config:vConfig,ficha:vFicha,
+    miagenda:vMiAgenda,misemana:vMiSemana,mispacientes:vMisPacientes,mihorario:vMiHorario,perfil:vPerfil,inicio:vInicio,reservar:vWizard,misturnos:vMisTurnos,equipo:vEquipo};
+  const pend=u.rol==="admin"?(DB.emergencias||[]).filter(e=>e.estado==="pendiente").length:0;
+  const nav=menu.map(m=>'<a class="'+(S.view===m[0]||(S.view==="ficha"&&m[0]===(u.rol==="admin"?"pacientes":"mispacientes"))?"on":"")+'" onclick="A.go(\''+m[0]+'\')"'+(m[0]==="emergencia"||m[0]==="emergencias"?' style="color:var(--er)"':"")+'>'+icon(m[2])+esc(m[1])+(m[0]==="emergencias"&&pend?'<span class="cnt">'+pend+'</span>':"")+'</a>').join("");
+  $("#app").innerHTML='<div class="top"><button class="btn btn-o btn-sm" onclick="A.menu()" aria-label="Menú">'+icon("menu")+'</button><img src="'+C.icono+'" alt=""><b>'+esc(DB.negocio.nombre)+'</b><span class="sp"></span><span class="rol rol-'+u.rol+'">'+ROLN[u.rol]+'</span></div>'+
+  '<div class="scrim '+(S.menu?"open":"")+'" onclick="A.menu()"></div><div class="shell"><aside class="side '+(S.menu?"open":"")+'"><div class="brand"><img src="'+C.icono+'" alt=""><div class="n">'+esc(DB.negocio.nombre)+'</div></div>'+
+  '<div class="xs mu" style="padding:0 8px 6px;text-transform:uppercase;letter-spacing:.05em">Menú · '+ROLN[u.rol]+'</div><nav class="nav">'+nav+'</nav>'+
+  '<div class="who"><div class="b">'+esc(u.nombre)+'</div><div class="xs mu" style="margin-bottom:8px">'+esc(u.usuario)+'</div><a class="btn btn-o btn-sm" onclick="A.salir()">'+icon("out")+'Cerrar sesión</a></div></aside>'+
+  '<main class="main">'+barraDemo(u)+V[S.view]()+'</main></div>';
+}
+
+function barraDemo(u){
+  if(MODO!=="nube")return '<div class="demo-bar"><span>Demo con datos de ejemplo. Lo que cambies se guarda en este navegador.</span><span class="sp"></span><a href="#" onclick="A.reset();return false" style="color:inherit;font-weight:700">Reiniciar demo</a></div>';
+  if(!DB.demo)return "";
+  return '<div class="demo-bar"><span>La app tiene datos de ejemplo para probarla.'+(u.rol==="admin"?' Cuando vayas a usarla de verdad, bórralos y cambia la clave del administrador.':"")+'</span><span class="sp"></span>'+(u.rol==="admin"?'<a href="#" onclick="A.limpiarDemo();return false" style="color:inherit;font-weight:700">Empezar en limpio</a>':"")+'</div>';
+}
+/* ---------- vistas comunes ---------- */
+function badge(e){return '<span class="badge e-'+e+'">'+ESTADO[e]+'</span>'}
+function ph(t,sub,acc){return '<div class="ph"><div><h1>'+t+'</h1>'+(sub?'<div class="mu">'+sub+'</div>':"")+'</div><span class="sp"></span>'+(acc||"")+'</div>'}
+function horarioTxt(d,dow){const b=d.horario[String(dow)]||[];return b.length?b.map(x=>x.inicio+"–"+x.fin).join(" · "):'<span class="mu">No atiende</span>'}
+function tablaHorario(d){return '<table class="t sched">'+ORDEN_DIAS.map(k=>'<tr><td class="b" style="width:110px">'+DIAS[k][0].toUpperCase()+DIAS[k].slice(1)+'</td><td>'+horarioTxt(d,k)+'</td></tr>').join("")+'</table>'}
+function avatar(d,s){return '<div class="av" style="background:'+d.color+(s?";width:"+s+"px;height:"+s+"px":"")+'">'+iniciales(d.nombre)+'</div>'}
+function filaTurno(t,opts){
+  opts=opts||{};const d=getD(t.dentistaId),p=getP(t.pacienteId),tr=getTr(t.tratamientoId);
+  return '<tr style="cursor:pointer" onclick="A.turno(\''+t.id+'\')"><td class="nowrap"><b>'+t.hora+'</b>'+(opts.fecha?'<div class="xs mu">'+fCorta(t.fecha)+'</div>':"")+'</td>'+
+  (opts.pac===false?"":'<td>'+esc(p?p.nombre:"—")+'</td>')+'<td>'+(esUrg(t)?'<span class="urg-tag">URG</span>':"")+esc(tr?tr.nombre:"—")+'<div class="xs mu">'+durTxt(t.turnos)+(t.sobreturno?" · sobreturno":"")+'</div></td>'+
+  (opts.dent===false?"":'<td class="nowrap"><span class="dot" style="background:'+d.color+'"></span>'+esc(d.alias)+(t.asignacion==="automatica"?' <span class="tag" title="Asignado automáticamente">auto</span>':"")+'</td>')+
+  '<td>'+badge(t.estado)+'</td></tr>';
+}
+function vTratamientos(){
+  const u=me(),ed=u.rol==="admin",q=(S.q||"").toLowerCase();
+  const cats=[...new Set(DB.tratamientos.map(t=>t.categoria))];
+  let lista=DB.tratamientos.filter(t=>(ed||t.activo)&&(!q||t.nombre.toLowerCase().indexOf(q)>=0||t.categoria.toLowerCase().indexOf(q)>=0));
+  const dent=u.rol==="dentista"?getD(u.ref):null;
+  let h=ph(T.servicios+" y precios",ed?"Precios referenciales en USD. Los cambios se aplican de inmediato a nuevas reservas.":"Precios referenciales en USD; el valor final se confirma en la consulta.",
+    ed?'<button class="btn btn-o" onclick="A.ajuste()">Ajustar todos en %</button><button class="btn btn-p" onclick="A.trNuevo()">+ Nuevo '+T.servicio.toLowerCase()+'</button>':"");
+  h+='<div class="card" style="margin-bottom:12px"><input class="i" placeholder="Buscar por nombre o categoría" value="'+esc(S.q||"")+'" oninput="A.buscar(this.value,\'tratamientos\')" id="qbox"></div>';
+  for(const c of cats){
+    const ts=lista.filter(t=>t.categoria===c);if(!ts.length)continue;
+    h+='<div class="card" style="margin-bottom:12px"><h3>'+esc(c)+'</h3><div class="tw"><table class="t"><tr><th>'+T.servicio+'</th><th>Duración</th><th class="r">Precio</th>'+(ed?'<th>Activo</th>':'<th></th>')+'</tr>'+
+    ts.map(t=>ed?
+      '<tr><td><input class="i" value="'+esc(t.nombre)+'" onchange="A.trSet(\''+t.id+'\',\'nombre\',this.value)"><div class="xs mu" style="margin-top:3px">'+esc(t.descripcion)+' · '+habilitados(t).map(d=>d.alias).join(", ")+'</div></td>'+
+      '<td><select class="i" style="width:150px" onchange="A.trSet(\''+t.id+'\',\'turnos\',this.value)">'+[1,2,3,4].map(n=>'<option value="'+n+'" '+(n===t.turnos?"selected":"")+'>'+durTxt(n)+'</option>').join("")+'</select></td>'+
+      '<td class="r"><input class="i r" type="number" min="0" step="0.5" style="width:100px" value="'+t.precio+'" onchange="A.trSet(\''+t.id+'\',\'precio\',this.value)"></td>'+
+      '<td><input type="checkbox" '+(t.activo?"checked":"")+' onchange="A.trSet(\''+t.id+'\',\'activo\',this.checked)" style="width:20px;height:20px"></td></tr>'
+      :'<tr><td><b>'+esc(t.nombre)+'</b><div class="xs mu">'+esc(t.descripcion)+'</div>'+(dent&&dent.categorias.indexOf(t.categoria)>=0?'<span class="tag">Lo realizas tú</span>':"")+'</td><td class="nowrap sm">'+durTxt(t.turnos)+'</td><td class="r b">'+usd(t.precio)+'</td>'+
+       '<td class="r">'+(u.rol==="paciente"?'<button class="btn btn-s btn-sm" onclick="A.go(\'reservar\',{tr:\''+t.id+'\'})">Reservar</button>':"")+'</td></tr>').join("")+'</table></div></div>';
+  }
+  if(!lista.length)h+='<div class="card empty">Sin resultados.</div>';
+  return h;
+}
+
+/* ---------- administrador ---------- */
+function vResumen(){
+  const h0=hoy(),ts=DB.turnos.filter(t=>t.fecha===h0),act=ts.filter(t=>t.estado!=="cancelado");
+  const capa=DB.dentistas.reduce((s,d)=>s+bloques(d,h0).reduce((a,b)=>a+(toMin(b.fin)-toMin(b.inicio))/SLOT,0),0);
+  const ocu=act.reduce((s,t)=>s+t.turnos,0);
+  const atend=ts.filter(t=>t.estado==="atendido");
+  const prox=act.filter(t=>t.estado==="reservado").sort((a,b)=>a.hora.localeCompare(b.hora));
+  const fh=fueraDeHorario();
+  const semana=DB.turnos.filter(t=>t.fecha>h0&&t.fecha<=addDays(h0,7)&&t.estado==="reservado").length;
+  let h=ph("Resumen de hoy",fFecha(h0).replace(/^./,c=>c.toUpperCase()),'<button class="btn btn-p" onclick="A.go(\'nuevo\')">+ Nuevo turno</button>');
+  const pend=(DB.emergencias||[]).filter(e=>e.estado==="pendiente");
+  if(pend.length)h+='<div class="alert" style="cursor:pointer" onclick="A.go(\'emergencias\')"><b>'+pend.length+' emergencia'+(pend.length>1?"s":"")+' esperando atención.</b> Toca para asignarla'+(pend.length>1?"s":"")+'.</div>';
+  if(fh.length)h+='<div class="alert"><b>'+fh.length+' turno'+(fh.length>1?"s":"")+' quedaron fuera del horario</b> por un cambio de horario o una ausencia. Reprográmalos desde la agenda (marcados con borde rojo).</div>';
+  h+='<div class="grid g4" style="margin-bottom:14px">'+
+   [["Turnos hoy",act.length],["Atendidos",atend.length],["Ocupación de hoy",capa?Math.round(ocu/capa*100)+" %":"—"],["Próximos 7 días",semana]].map(k=>'<div class="card kpi"><div class="l">'+k[0]+'</div><div class="v">'+k[1]+'</div></div>').join("")+'</div>';
+  h+='<div class="grid g2"><div class="card"><div class="row"><h2>Por atender hoy</h2><span class="sp"></span><a class="btn btn-o btn-sm" onclick="A.go(\'agenda\')">Ver agenda</a></div>'+
+   (prox.length?'<div class="tw"><table class="t">'+prox.slice(0,8).map(t=>filaTurno(t)).join("")+'</table></div>':'<div class="empty">No quedan turnos por atender hoy.</div>')+'</div>'+
+   '<div class="card"><h2>'+T.profesionales+' hoy</h2>'+DB.dentistas.filter(d=>d.activo).map(d=>{
+     const b=bloques(d,h0),n=turnosDe(d.id,h0).length,a=ausencia(d,h0);
+     const libres=horasDentista(d,h0,1,"admin").length;
+     return '<div class="row" style="padding:8px 0;border-bottom:1px solid #f0f2f5">'+avatar(d,34)+'<div class="sp"><b>'+esc(d.alias)+'</b><div class="xs mu">'+(a?"Ausente: "+esc(a.motivo):b.length?b.map(x=>x.inicio+"–"+x.fin).join(" · "):"No atiende hoy")+'</div></div><div class="r sm"><b>'+n+'</b> turnos<div class="xs mu">'+(b.length?libres+" libres":"")+'</div></div></div>'}).join("")+'</div></div>';
+  return h;
+}
+function vAgenda(){
+  const f=S.agFecha||(S.agFecha=hoy()),modo=S.agModo||"dia";
+  let h=ph("Agenda",modo==="dia"?fFecha(f).replace(/^./,c=>c.toUpperCase()):"Semana del "+fFecha(lunes(f)),
+    '<div class="row"><button class="chip '+(modo==="dia"?"on":"")+'" onclick="A.agModo(\'dia\')">Día</button><button class="chip '+(modo==="semana"?"on":"")+'" onclick="A.agModo(\'semana\')">Semana</button>'+
+    '<button class="btn btn-o btn-sm" onclick="A.agMover(-1)">‹</button><button class="btn btn-o btn-sm" onclick="A.agHoy()">Hoy</button><button class="btn btn-o btn-sm" onclick="A.agMover(1)">›</button>'+
+    '<input type="date" class="i" style="width:160px" value="'+f+'" onchange="A.agFecha(this.value)"></div>');
+  if(modo==="semana")return h+vSemanaAdmin(f);
+  const ds=DB.dentistas.filter(d=>d.activo);
+  const todos=DB.turnos.filter(t=>t.fecha===f&&(S.verCx||t.estado!=="cancelado"));
+  const sobre=todos.filter(t=>t.sobreturno&&t.estado!=="cancelado"),ts=todos.filter(t=>!t.sobreturno);
+  let ini=8*60,fin=19*60;
+  ds.forEach(d=>bloques(d,f).forEach(b=>{ini=Math.min(ini,toMin(b.inicio));fin=Math.max(fin,toMin(b.fin))}));
+  ts.forEach(t=>{ini=Math.min(ini,toMin(t.hora));fin=Math.max(fin,toMin(t.hora)+t.turnos*SLOT)});
+  const skip={},nowM=f===hoy()?ahoraMin():-1;
+  let rows="";
+  for(let m=ini;m<fin;m+=SLOT){
+    const nl=nowM>=m&&nowM<m+SLOT?" nowline":"";
+    rows+='<tr><td class="h'+nl+'">'+toH(m)+'</td>';
+    for(const d of ds){
+      if(skip[d.id]>0){skip[d.id]--;continue}
+      const t=ts.find(x=>x.dentistaId===d.id&&toMin(x.hora)===m&&x.estado!=="cancelado")||ts.find(x=>x.dentistaId===d.id&&toMin(x.hora)===m);
+      if(t){
+        const span=t.estado==="cancelado"?1:t.turnos;skip[d.id]=span-1;
+        const p=getP(t.pacienteId),tr=getTr(t.tratamientoId),warn=t.estado==="reservado"&&!enHorario(d,f,m,t.turnos);
+        rows+='<td rowspan="'+span+'" class="'+nl+'"><div class="tb '+(t.estado==="cancelado"?"cx":"")+(warn?" warn":"")+(esUrg(t)?" urg":"")+'" title="'+esc((p?p.nombre:"")+" · "+(tr?tr.nombre:"")+" · "+t.hora+"–"+toH(m+t.turnos*SLOT)+" · "+ESTADO[t.estado])+'" style="--c:'+d.color+';height:'+(47*span-6)+'px" onclick="A.turno(\''+t.id+'\')"><div class="n">'+(esUrg(t)?'<span class="urg-tag">URG</span>':"")+(t.estado!=="reservado"?'<span class="badge e-'+t.estado+'" style="font-size:.62rem;padding:0 5px;margin-right:4px">'+(t.estado==="atendido"?"✓":t.estado==="no_asistio"?"NA":"✕")+'</span>':"")+esc(p?p.nombre:"—")+'</div><div class="x">'+esc(tr?tr.nombre:"")+'</div>'+(span>1?'<div class="x">'+t.hora+"–"+toH(m+t.turnos*SLOT)+" · "+ESTADO[t.estado]+'</div>':"")+'</div></td>';
+      }else if(enHorario(d,f,m,1)){
+        const pas=f<hoy()||(f===hoy()&&m+SLOT<=ahoraMin());
+        rows+=pas?'<td class="'+nl+'"></td>':'<td class="free'+nl+'" onclick="A.rapido(\''+d.id+'\',\''+f+'\','+m+')"></td>';
+      }else rows+='<td class="off'+nl+'"></td>';
+    }
+    rows+='</tr>';
+  }
+  if(sobre.length)h+='<div class="em-box" style="margin-bottom:12px"><b style="color:var(--er)">Sobreturnos de emergencia este día</b>'+sobre.map(t=>{const p=getP(t.pacienteId),d=getD(t.dentistaId);return '<div class="row sm" style="padding:6px 0;cursor:pointer" onclick="A.turno(\''+t.id+'\')"><b>'+t.hora+'</b><span class="dot" style="background:'+d.color+'"></span>'+esc(d.alias)+' · '+esc(p?p.nombre:"")+' · '+esc(t.sintoma||"Emergencia")+' '+badge(t.estado)+'</div>'}).join("")+'</div>';
+  h+='<div class="card" style="padding:10px"><div class="row sm" style="margin:0 4px 8px"><span class="mu">Toca un espacio libre para agendar. Las franjas grises están fuera del horario del '+T.profesional.toLowerCase()+'.</span><span class="sp"></span><label class="row" style="gap:4px"><input type="checkbox" '+(S.verCx?"checked":"")+' onchange="A.verCx(this.checked)"> Ver cancelados</label></div><div class="tw"><table class="ag"><tr><th style="width:58px"></th>'+
+    ds.map(d=>{const a=ausencia(d,f);return '<th><span class="dot" style="background:'+d.color+'"></span>'+esc(d.alias)+'<div class="xs mu" style="font-weight:400">'+(a?"Ausente: "+esc(a.motivo):bloques(d,f).length?turnosDe(d.id,f).length+" turnos":"No atiende")+'</div></th>'}).join("")+'</tr>'+rows+'</table></div></div>';
+  return h;
+}
+function lunes(f){const d=parse(f).getDay();return addDays(f,d===0?-6:1-d)}
+function vSemanaAdmin(f){
+  const l=lunes(f),dias=[0,1,2,3,4,5,6].map(i=>addDays(l,i));
+  return '<div class="card"><div class="tw"><table class="t"><tr><th>'+T.profesional+'</th>'+dias.map(x=>'<th class="nowrap" style="cursor:pointer" onclick="A.agIr(\''+x+'\')">'+fCorta(x)+'</th>').join("")+'</tr>'+
+  DB.dentistas.filter(d=>d.activo).map(d=>'<tr><td class="nowrap"><span class="dot" style="background:'+d.color+'"></span><b>'+esc(d.alias)+'</b></td>'+dias.map(x=>{
+    const b=bloques(d,x),a=ausencia(d,x);
+    if(a)return '<td class="xs" style="color:var(--er)">Ausente</td>';
+    if(!b.length)return '<td class="xs mu">—</td>';
+    const cap=b.reduce((s,y)=>s+(toMin(y.fin)-toMin(y.inicio))/SLOT,0),oc=carga(d.id,x),pct=Math.round(oc/cap*100);
+    return '<td style="cursor:pointer" onclick="A.agIr(\''+x+'\')"><b>'+turnosDe(d.id,x).length+'</b> <span class="xs mu">turnos</span><div style="height:6px;background:#eef0f4;border-radius:4px;margin-top:4px"><div style="height:6px;border-radius:4px;width:'+pct+'%;background:'+d.color+'"></div></div><div class="xs mu">'+pct+' % ocupado</div></td>'}).join("")+'</tr>').join("")+
+  '</table></div><div class="xs mu" style="margin-top:8px">Toca un día para ver su agenda.</div></div>';
+}
+function vDentistas(){
+  let h=ph(T.profesionales+" y horarios","Cada "+T.profesional.toLowerCase()+" tiene su horario semanal. Los turnos de "+SLOT+" min se calculan desde aquí.",'<button class="btn btn-p" onclick="A.dEditar()">+ Nuevo '+T.profesional.toLowerCase()+'</button>');
+  h+='<div class="grid g2">'+DB.dentistas.map(d=>{
+    const fut=DB.turnos.filter(t=>t.dentistaId===d.id&&t.fecha>=hoy()&&t.estado==="reservado").length;
+    const aus=(d.ausencias||[]).filter(a=>a.fecha>=hoy());
+    return '<div class="card" style="'+(d.activo?"":"opacity:.6")+'"><div class="row">'+avatar(d)+'<div class="sp"><b>'+esc(d.nombre)+'</b><div class="sm mu">'+esc(d.especialidad)+(d.registro?" · "+esc(d.registro):"")+'</div></div>'+(d.activo?"":'<span class="badge e-cancelado">Inactivo</span>')+'</div>'+
+    '<div style="margin:8px 0">'+d.categorias.map(c=>'<span class="tag">'+esc(c)+'</span>').join("")+'</div>'+tablaHorario(d)+
+    (aus.length?'<div class="sm" style="margin-top:6px;color:var(--er)">Ausencias: '+aus.map(a=>fCorta(a.fecha)+" ("+esc(a.motivo)+")").join(", ")+'</div>':"")+
+    '<div class="row" style="margin-top:10px"><span class="sm mu">'+fut+' turnos próximos</span><span class="sp"></span><button class="btn btn-o btn-sm" onclick="A.dEditar(\''+d.id+'\')">Editar horario y datos</button></div></div>'}).join("")+'</div>';
+  return h;
+}
+function vPacientes(){
+  const q=(S.q||"").toLowerCase();
+  const lista=DB.pacientes.filter(p=>!q||p.nombre.toLowerCase().indexOf(q)>=0||p.telefono.indexOf(q)>=0).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  let h=ph(T.clientes,DB.pacientes.length+" registrados",'<button class="btn btn-p" onclick="A.pNuevo()">+ Nuevo '+T.cliente.toLowerCase()+'</button>');
+  h+='<div class="card"><input class="i" id="qbox" placeholder="Buscar por nombre o celular" value="'+esc(S.q||"")+'" oninput="A.buscar(this.value,\'pacientes\')" style="margin-bottom:8px"><div class="tw"><table class="t"><tr><th>Nombre</th><th>Celular</th><th>Turnos</th><th>Última visita</th><th>Próximo turno</th></tr>'+
+  lista.map(p=>{const ts=DB.turnos.filter(t=>t.pacienteId===p.id);const ult=ts.filter(t=>t.estado==="atendido").sort((a,b)=>b.fecha.localeCompare(a.fecha))[0];const pr=ts.filter(t=>t.estado==="reservado"&&t.fecha>=hoy()).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora))[0];
+    return '<tr style="cursor:pointer" onclick="A.go(\'ficha\',\''+p.id+'\')"><td><b>'+esc(p.nombre)+'</b>'+(p.notas?'<div class="xs" style="color:var(--er)">'+esc(p.notas)+'</div>':"")+'</td><td>'+esc(p.telefono)+'</td><td>'+ts.filter(t=>t.estado==="atendido").length+'</td><td class="nowrap">'+(ult?fCorta(ult.fecha):"—")+'</td><td class="nowrap">'+(pr?fCorta(pr.fecha)+" "+pr.hora:"—")+'</td></tr>'}).join("")+'</table></div></div>';
+  return h;
+}
+function vFicha(){
+  const u=me(),p=getP(S.arg);if(!p)return '<div class="card empty">'+T.cliente+' no encontrado.</div>';
+  let ts=DB.turnos.filter(t=>t.pacienteId===p.id);
+  if(u.rol==="dentista"&&!ts.some(t=>t.dentistaId===u.ref))return '<div class="card empty">Solo puedes ver a tus '+T.clientes.toLowerCase()+'.</div>';
+  ts.sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora));
+  const fut=ts.filter(t=>t.fecha>=hoy()&&t.estado==="reservado"),pas=ts.filter(t=>!(t.fecha>=hoy()&&t.estado==="reservado"));
+  const gastado=ts.filter(t=>t.estado==="atendido").reduce((s,t)=>s+t.precio,0);
+  let h=ph(esc(p.nombre),esc(p.telefono)+(p.email?" · "+esc(p.email):""),'<button class="btn btn-o" onclick="A.go(\''+(u.rol==="admin"?"pacientes":"mispacientes")+'\')">‹ Volver</button><a class="btn btn-o" target="_blank" rel="noopener" href="'+wa(p.telefono,"Hola "+p.nombre.split(" ")[0]+", te escribimos de "+DB.negocio.nombre+".")+'">WhatsApp</a>'+(u.rol==="admin"?'<button class="btn btn-o" onclick="A.pEditar(\''+p.id+'\')">Editar datos</button><button class="btn btn-p" onclick="A.go(\'nuevo\',{pac:\''+p.id+'\'})">+ Agendar turno</button>':""));
+  if(p.notas)h+='<div class="alert"><b>Importante:</b> '+esc(p.notas)+'</div>';
+  h+='<div class="grid g4" style="margin-bottom:14px"><div class="card kpi"><div class="l">Atenciones</div><div class="v">'+ts.filter(t=>t.estado==="atendido").length+'</div></div><div class="card kpi"><div class="l">No asistió</div><div class="v">'+ts.filter(t=>t.estado==="no_asistio").length+'</div></div><div class="card kpi"><div class="l">Valor referencial atendido</div><div class="v">'+usd(gastado)+'</div></div></div>';
+  h+='<div class="card" style="margin-bottom:12px"><h2>Próximos turnos</h2>'+(fut.length?'<div class="tw"><table class="t">'+fut.map(t=>filaTurno(t,{fecha:1,pac:false})).join("")+'</table></div>':'<div class="mu sm">Sin turnos próximos.</div>')+'</div>';
+  h+='<div class="card"><h2>Historial y notas clínicas</h2>'+(pas.length?pas.map(t=>{const d=getD(t.dentistaId),tr=getTr(t.tratamientoId);return '<div style="padding:10px 0;border-bottom:1px solid #f0f2f5;cursor:pointer" onclick="A.turno(\''+t.id+'\')"><div class="row"><b>'+fFecha(t.fecha)+' · '+t.hora+'</b>'+badge(t.estado)+'<span class="sp"></span><span class="sm"><span class="dot" style="background:'+d.color+'"></span>'+esc(d.alias)+'</span></div><div class="sm">'+esc(tr?tr.nombre:"")+' · '+usd(t.precio)+'</div>'+(t.nota?'<div class="sm" style="background:#f7f8fa;border-radius:8px;padding:6px 9px;margin-top:5px">'+esc(t.nota)+'</div>':"")+'</div>'}).join(""):'<div class="mu sm">Sin historial.</div>')+'</div>';
+  return h;
+}
+function vUsuarios(){
+  let h=ph("Usuarios y accesos","Quién puede entrar a la app y con qué rol.");
+  h+='<div class="card"><div class="tw"><table class="t"><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Clave</th><th></th></tr>'+DB.usuarios.map(u=>'<tr><td><b>'+esc(u.nombre)+'</b></td><td>'+esc(u.usuario)+'</td><td><span class="rol rol-'+u.rol+'">'+ROLN[u.rol]+'</span></td><td class="mu sm">'+((DB.demoCuentas||[]).some(c=>c.usuario===u.usuario)?esc((DB.demoCuentas.find(c=>c.usuario===u.usuario)||{}).clave)+" (demo)":"••••••")+'</td><td class="r">'+(u.id!==me().id?'<button class="btn btn-o btn-sm" onclick="A.uReset(\''+u.id+'\')">Restablecer clave</button>':"")+'</td></tr>').join("")+'</table></div>'+
+  '<p class="sm mu" style="margin-bottom:0">Al crear un '+T.profesional.toLowerCase()+' se crea su usuario. Los '+T.clientes.toLowerCase()+' crean su cuenta desde la pantalla de ingreso con su celular. Las claves se guardan cifradas; si alguien olvida la suya, restablécela aquí y se genera una clave temporal.</p></div>';
+  return h;
+}
+function vConfig(){
+  const n=DB.negocio,r=DB.reglas;
+  return ph("Configuración","Datos del consultorio y reglas de reserva.")+
+  '<div class="grid g2"><div class="card"><h2>Consultorio</h2><label class="f">Nombre</label><input class="i" id="cn" value="'+esc(n.nombre)+'"><label class="f">Teléfono / WhatsApp</label><input class="i" id="ct" value="'+esc(n.telefono)+'"><label class="f">Dirección</label><input class="i" id="cd" value="'+esc(n.direccion)+'">'+
+  '<h3 style="margin-top:14px">Horario de atención del consultorio</h3><table class="t sched">'+ORDEN_DIAS.map(k=>{const x=DB.horario.find(y=>y.dia_semana===k);return '<tr><td>'+DIAS[k]+'</td><td>'+(x&&!x.cerrado?x.abre+"–"+x.cierra:'<span class="mu">Cerrado</span>')+'</td></tr>'}).join("")+'</table><p class="xs mu">Los horarios de cada '+T.profesional.toLowerCase()+' se editan en '+T.profesionales+' y horarios.</p></div>'+
+  '<div class="card"><h2>Reglas de reserva</h2><label class="f">Duración de cada turno</label><input class="i" value="'+SLOT+' minutos" disabled><div class="xs mu">Los '+T.servicios.toLowerCase()+' largos ocupan varios turnos seguidos.</div>'+
+  '<label class="f">Anticipación mínima para reservar (horas)</label><input class="i" id="ra" type="number" min="0" value="'+r.anticipacion_min_horas+'">'+
+  '<label class="f">Reservar hasta (días adelante)</label><input class="i" id="rm" type="number" min="1" value="'+r.anticipacion_max_dias+'">'+
+  '<label class="f">El '+T.cliente.toLowerCase()+' puede cancelar hasta (horas antes)</label><input class="i" id="rc" type="number" min="0" value="'+r.cancelacion_min_horas+'">'+
+  '<label class="f">Si el '+T.cliente.toLowerCase()+' elige "Cualquiera disponible"</label><input class="i" value="Asignar al '+T.profesional.toLowerCase()+' habilitado y libre con menos turnos ese día" disabled>'+
+  '<label class="row sm" style="gap:8px;margin-top:12px;align-items:flex-start"><input type="checkbox" id="rce" '+(r.cupo_emergencia?"checked":"")+' style="margin-top:3px"> Guardar el último turno de cada bloque (mañana y tarde) para emergencias. Los '+T.clientes.toLowerCase()+' no lo pueden reservar para citas normales.</label>'+
+  '<div class="row" style="margin-top:14px">'+(MODO!=="nube"?'<button class="btn btn-d" onclick="A.reset()">Reiniciar demo</button>':DB.demo?'<button class="btn btn-d" onclick="A.limpiarDemo()">Borrar datos de ejemplo</button>':'<button class="btn btn-o" onclick="A.respaldo()">Descargar respaldo</button>')+'<span class="sp"></span><button class="btn btn-p" onclick="A.cfgGuardar()">Guardar</button></div></div></div>';
+}
+
+/* ---------- dentista ---------- */
+function vMiAgenda(){
+  const u=me(),d=getD(u.ref),f=S.agFecha||(S.agFecha=hoy());
+  const todos=turnosDe(d.id,f).sort((a,b)=>a.hora.localeCompare(b.hora)),a=ausencia(d,f);
+  const sobre=todos.filter(t=>t.sobreturno),ts=todos.filter(t=>!t.sobreturno);
+  let h=ph("Mi agenda",fFecha(f).replace(/^./,c=>c.toUpperCase()),'<div class="row"><button class="btn btn-o btn-sm" onclick="A.agMover(-1)">‹</button><button class="btn btn-o btn-sm" onclick="A.agHoy()">Hoy</button><button class="btn btn-o btn-sm" onclick="A.agMover(1)">›</button><input type="date" class="i" style="width:160px" value="'+f+'" onchange="A.agFecha(this.value)"></div>');
+  const at=ts.filter(t=>t.estado==="atendido").length;
+  h+='<div class="grid g4" style="margin-bottom:14px"><div class="card kpi"><div class="l">Turnos</div><div class="v">'+ts.length+'</div></div><div class="card kpi"><div class="l">Atendidos</div><div class="v">'+at+'</div></div><div class="card kpi"><div class="l">Pendientes</div><div class="v">'+ts.filter(t=>t.estado==="reservado").length+'</div></div><div class="card kpi"><div class="l">Horario</div><div class="v" style="font-size:1rem">'+(a?"Ausente":bloques(d,f).map(b=>b.inicio+"–"+b.fin).join("<br>")||"No atiende")+'</div></div></div>';
+  let lista=sobre.length?'<div class="em-box" style="margin-bottom:8px"><b style="color:var(--er)">Emergencias (sobreturno)</b>'+sobre.map(itemTurnoDent).join("")+'</div>':"";
+  const b=bloques(d,f);
+  const vistos=new Set();
+  for(const bl of b){
+    lista+='<div class="xs mu b" style="margin-top:10px;text-transform:uppercase">'+bl.inicio+' – '+bl.fin+'</div>';
+    for(let m=toMin(bl.inicio);m<toMin(bl.fin);){
+      const t=ts.find(x=>toMin(x.hora)===m);
+      if(t){vistos.add(t.id);lista+=itemTurnoDent(t);m+=t.turnos*SLOT}
+      else{lista+='<div class="it"><div class="hr mu">'+toH(m)+'</div><div class="lib">Libre</div></div>';m+=SLOT}
+    }
+  }
+  const otros=ts.filter(t=>!vistos.has(t.id));
+  if(otros.length)lista+='<div class="xs b" style="margin-top:10px;color:var(--er)">FUERA DE HORARIO</div>'+otros.map(itemTurnoDent).join("");
+  h+='<div class="card slot-list">'+(lista||'<div class="empty">'+(a?"Ausente: "+esc(a.motivo):"No atiendes este día.")+'</div>')+'</div>';
+  return h;
+}
+function itemTurnoDent(t){
+  const p=getP(t.pacienteId),tr=getTr(t.tratamientoId);
+  return '<div class="it"><div class="hr">'+t.hora+'</div><div class="sp" style="cursor:pointer" onclick="A.turno(\''+t.id+'\')">'+(esUrg(t)?'<span class="urg-tag">URG</span>':"")+'<b>'+esc(p.nombre)+'</b> '+badge(t.estado)+(t.sintoma?'<div class="xs" style="color:var(--er)">'+esc(t.sintoma)+(t.notaPaciente?": "+esc(t.notaPaciente):"")+'</div>':"")+'<div class="sm">'+esc(tr.nombre)+' · '+durTxt(t.turnos)+'</div>'+(p.notas?'<div class="xs" style="color:var(--er)">'+esc(p.notas)+'</div>':"")+(t.nota?'<div class="xs mu">Nota: '+esc(t.nota)+'</div>':"")+'</div>'+
+  (t.estado==="reservado"?'<div class="row" style="gap:6px"><button class="btn btn-ok btn-sm" onclick="A.estado(\''+t.id+'\',\'atendido\')">Atendido</button><button class="btn btn-o btn-sm" onclick="A.estado(\''+t.id+'\',\'no_asistio\')">No asistió</button></div>':'<button class="btn btn-o btn-sm" onclick="A.turno(\''+t.id+'\')">Nota</button>')+'</div>';
+}
+function vMiSemana(){
+  const u=me(),d=getD(u.ref),f=S.agFecha||(S.agFecha=hoy()),l=lunes(f);
+  let h=ph("Mi semana","Del "+fFecha(l)+" al "+fFecha(addDays(l,6)),'<div class="row"><button class="btn btn-o btn-sm" onclick="A.agMover(-7)">‹</button><button class="btn btn-o btn-sm" onclick="A.agHoy()">Esta semana</button><button class="btn btn-o btn-sm" onclick="A.agMover(7)">›</button></div>');
+  h+='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">'+[0,1,2,3,4,5,6].map(i=>{const x=addDays(l,i),ts=turnosDe(d.id,x).sort((a,b)=>a.hora.localeCompare(b.hora)),b=bloques(d,x),a=ausencia(d,x);
+    return '<div class="card" style="padding:12px;'+(x===hoy()?"border-color:var(--p)":"")+'"><div class="b" style="cursor:pointer" onclick="A.verDia(\''+x+'\')">'+fCorta(x)+'</div><div class="xs mu" style="margin-bottom:6px">'+(a?"Ausente":b.length?b.map(y=>y.inicio+"–"+y.fin).join(" · "):"No atiende")+'</div>'+
+    ts.map(t=>{const p=getP(t.pacienteId);return '<div class="sm" style="padding:5px 0;border-top:1px solid #f0f2f5;cursor:pointer" onclick="A.turno(\''+t.id+'\')"><b>'+t.hora+'</b> '+esc(p.nombre.split(" ").slice(0,2).join(" "))+'<div class="xs mu">'+esc(getTr(t.tratamientoId).nombre)+'</div></div>'}).join("")+'</div>'}).join("")+'</div>';
+  return h;
+}
+function vMisPacientes(){
+  const u=me(),q=(S.q||"").toLowerCase();
+  const ids=[...new Set(DB.turnos.filter(t=>t.dentistaId===u.ref&&t.estado!=="cancelado").map(t=>t.pacienteId))];
+  const lista=ids.map(getP).filter(p=>p&&(!q||p.nombre.toLowerCase().indexOf(q)>=0)).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  let h=ph("Mis "+T.clientes.toLowerCase(),lista.length+" "+T.clientes.toLowerCase()+" atendidos o agendados contigo");
+  h+='<div class="card"><input class="i" id="qbox" placeholder="Buscar" value="'+esc(S.q||"")+'" oninput="A.buscar(this.value,\'mispacientes\')" style="margin-bottom:8px"><div class="tw"><table class="t"><tr><th>Nombre</th><th>Celular</th><th>Conmigo</th><th>Próximo turno</th></tr>'+lista.map(p=>{
+    const ts=DB.turnos.filter(t=>t.pacienteId===p.id&&t.dentistaId===u.ref);const pr=ts.filter(t=>t.estado==="reservado"&&t.fecha>=hoy()).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora))[0];
+    return '<tr style="cursor:pointer" onclick="A.go(\'ficha\',\''+p.id+'\')"><td><b>'+esc(p.nombre)+'</b>'+(p.notas?'<div class="xs" style="color:var(--er)">'+esc(p.notas)+'</div>':"")+'</td><td>'+esc(p.telefono)+'</td><td>'+ts.filter(t=>t.estado==="atendido").length+' atenciones</td><td class="nowrap">'+(pr?fCorta(pr.fecha)+" "+pr.hora:"—")+'</td></tr>'}).join("")+'</table></div></div>';
+  return h;
+}
+function vMiHorario(){
+  const d=getD(me().ref);
+  const aus=(d.ausencias||[]).filter(a=>a.fecha>=hoy());
+  return ph("Mi horario","Turnos de "+SLOT+" minutos dentro de estos bloques. Para cambiarlo, pide al administrador.")+
+  '<div class="grid g2"><div class="card"><div class="row" style="margin-bottom:8px">'+avatar(d)+'<div><b>'+esc(d.nombre)+'</b><div class="sm mu">'+esc(d.especialidad)+'</div></div></div>'+tablaHorario(d)+'</div>'+
+  '<div class="card"><h2>'+T.servicios+' que realizas</h2>'+d.categorias.map(c=>'<span class="tag">'+esc(c)+'</span>').join("")+'<h2 style="margin-top:16px">Ausencias programadas</h2>'+(aus.length?aus.map(a=>'<div class="sm">'+fFecha(a.fecha)+' · '+esc(a.motivo)+'</div>').join(""):'<div class="sm mu">Ninguna.</div>')+'</div></div>';
+}
+
+/* ---------- paciente ---------- */
+function misTurnos(){const u=me();return DB.turnos.filter(t=>t.pacienteId===u.ref)}
+function vInicio(){
+  const u=me(),p=getP(u.ref),n=DB.negocio;
+  const prox=misTurnos().filter(t=>t.estado==="reservado"&&t.fecha>=hoy()).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
+  let h=ph("Hola, "+esc(p.nombre.split(" ")[0]),"Bienvenido a "+esc(n.nombre));
+  h+='<div class="grid g2"><div class="hl"><h2>'+(prox.length?"Tu próximo turno":"No tienes turnos próximos")+'</h2>'+(prox.length?tarjetaTurno(prox[0],true):'<p class="mu">Reserva en menos de un minuto: elige el '+T.servicio.toLowerCase()+', el '+T.profesional.toLowerCase()+' o "Cualquiera disponible", y la hora.</p>')+
+   '<button class="btn btn-p" style="margin-top:10px" onclick="A.go(\'reservar\')">+ Reservar turno</button>'+(prox.length>1?' <button class="btn btn-o" style="margin-top:10px" onclick="A.go(\'misturnos\')">Ver mis '+prox.length+' turnos</button>':"")+'</div>'+
+   '<div class="em-box"><h2 style="color:var(--er)">¿Tienes una emergencia?</h2><p class="sm" style="margin:0 0 10px">Dolor fuerte, hinchazón, sangrado, un golpe o un diente roto. Te damos el primer turno libre de hoy.</p><button class="btn btn-em" onclick="A.go(\'emergencia\')">'+icon("alert")+'Pedir atención de emergencia</button></div>'+
+   '<div class="card"><h2>El consultorio</h2><div class="sm">'+esc(n.direccion)+'</div><div class="sm" style="margin:4px 0 10px">Tel. '+esc(n.telefono)+'</div><table class="t sched">'+ORDEN_DIAS.map(k=>{const x=DB.horario.find(y=>y.dia_semana===k);return '<tr><td>'+DIAS[k]+'</td><td>'+(x&&!x.cerrado?x.abre+"–"+x.cierra:'<span class="mu">Cerrado</span>')+'</td></tr>'}).join("")+'</table>'+
+   '<a class="btn btn-o btn-sm" style="margin-top:10px" target="_blank" rel="noopener" href="'+wa(n.telefono,"Hola, tengo una consulta.")+'">Escribir por WhatsApp</a></div></div>';
+  return h;
+}
+function tarjetaTurno(t,grande){
+  const d=getD(t.dentistaId),tr=getTr(t.tratamientoId);
+  return '<div class="row" style="align-items:flex-start;margin-top:6px">'+avatar(d)+'<div class="sp"><div class="b" style="font-size:'+(grande?"1.05rem":"1rem")+'">'+fFecha(t.fecha).replace(/^./,c=>c.toUpperCase())+' · '+t.hora+'</div><div class="sm">'+esc(tr.nombre)+' · '+durTxt(t.turnos)+'</div><div class="sm mu">Con '+esc(d.nombre)+(t.asignacion==="automatica"?" (asignado automáticamente)":"")+'</div></div><div class="b">'+usd(t.precio)+'</div></div>';
+}
+function vMisTurnos(){
+  const ts=misTurnos(),h0=hoy();
+  const prox=ts.filter(t=>t.estado==="reservado"&&t.fecha>=h0).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
+  const pas=ts.filter(t=>prox.indexOf(t)<0).sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora));
+  let h=ph("Mis turnos","",'<button class="btn btn-p" onclick="A.go(\'reservar\')">+ Reservar turno</button>');
+  h+='<div class="card" style="margin-bottom:12px"><h2>Próximos</h2>'+(prox.length?prox.map(t=>{const ok=puedeCancelar(t);return '<div style="padding:10px 0;border-bottom:1px solid #f0f2f5">'+tarjetaTurno(t)+
+    '<div class="row" style="margin-top:8px;justify-content:flex-end">'+(ok?'<button class="btn btn-o btn-sm" onclick="A.reprogramar(\''+t.id+'\')">Reprogramar</button><button class="btn btn-d btn-sm" onclick="A.cancelar(\''+t.id+'\')">Cancelar</button>':'<span class="xs mu">Para cambios con menos de '+DB.reglas.cancelacion_min_horas+' h, llama al consultorio.</span>')+'</div></div>'}).join(""):'<div class="mu sm">No tienes turnos próximos.</div>')+'</div>';
+  h+='<div class="card"><h2>Historial</h2>'+(pas.length?'<div class="tw"><table class="t">'+pas.map(t=>'<tr><td class="nowrap">'+fCorta(t.fecha)+' '+t.hora+'</td><td>'+esc(getTr(t.tratamientoId).nombre)+'</td><td class="nowrap">'+esc(getD(t.dentistaId).alias)+'</td><td>'+badge(t.estado)+'</td></tr>').join("")+'</table></div>':'<div class="mu sm">Aún no hay historial.</div>')+'</div>';
+  return h;
+}
+function vEquipo(){
+  return ph("Nuestros "+T.profesionales.toLowerCase(),"Elige con quién atenderte o deja que te asignemos uno disponible.")+
+  '<div class="grid g2">'+DB.dentistas.filter(d=>d.activo).map(d=>'<div class="card"><div class="row">'+avatar(d)+'<div class="sp"><b>'+esc(d.nombre)+'</b><div class="sm mu">'+esc(d.especialidad)+'</div></div></div><div style="margin:8px 0">'+d.categorias.map(c=>'<span class="tag">'+esc(c)+'</span>').join("")+'</div>'+tablaHorario(d)+'<button class="btn btn-s btn-sm" style="margin-top:10px" onclick="A.go(\'reservar\',{dent:\''+d.id+'\'})">Reservar con '+esc(d.alias)+'</button></div>').join("")+'</div>';
+}
+function vPerfil(){
+  const u=me(),p=u.rol==="paciente"?getP(u.ref):null;
+  return ph("Mi perfil","")+'<div class="grid g2">'+(p?'<div class="card"><h2>Mis datos</h2><label class="f">Nombre</label><input class="i" id="pn" value="'+esc(p.nombre)+'"><label class="f">Celular</label><input class="i" id="pt" value="'+esc(p.telefono)+'" pattern="09[0-9]{8}"><label class="f">Correo</label><input class="i" id="pe" value="'+esc(p.email)+'"><label class="f">Alergias o condiciones que el '+T.profesional.toLowerCase()+' debe saber</label><textarea class="i" id="pno" rows="2">'+esc(p.notas)+'</textarea><button class="btn btn-p" style="margin-top:12px" onclick="A.perfilGuardar()">Guardar</button></div>':
+  '<div class="card"><h2>'+esc(u.nombre)+'</h2><div class="sm mu">Usuario: '+esc(u.usuario)+'</div><div class="sm" style="margin-top:8px">Tus datos profesionales y tu horario los mantiene el administrador.</div></div>')+
+  '<div class="card"><h2>Cambiar clave</h2><label class="f">Clave actual</label><input class="i" type="password" id="k1"><label class="f">Nueva clave</label><input class="i" type="password" id="k2" minlength="6"><button class="btn btn-o" style="margin-top:12px" onclick="A.clave()">Cambiar clave</button></div>'+
+  (MODO==="nube"&&p?'<div class="card"><h2>Mis datos personales</h2><p class="sm mu">Puedes descargar una copia de tus datos o eliminar tu cuenta. Tus turnos pasados quedan sin tu nombre ni teléfono.</p><div class="row"><button class="btn btn-o" onclick="A.misDatos()">Descargar mis datos</button><button class="btn btn-d" onclick="A.eliminarCuenta()">Eliminar mi cuenta</button></div></div>':"")+'</div>';
+}
+
+/* ---------- asistente de reserva (paciente y administrador) ---------- */
+let W=null;
+function nuevoWizard(arg){
+  arg=arg||{};const u=me(),adm=u&&u.rol==="admin";
+  const w={paso:adm?0:1,adm:adm,pac:adm?(arg.pac||null):u&&u.ref,tr:arg.tr||null,dent:arg.dent||null,fecha:null,hora:null,nota:"",edit:arg.edit||null,hecho:null,q:""};
+  if(w.pac&&adm)w.paso=1;
+  if(w.tr)w.paso=2;
+  if(w.edit){const t=DB.turnos.find(x=>x.id===w.edit);w.pac=t.pacienteId;w.tr=t.tratamientoId;w.dent=t.dentistaId;w.paso=3;w.nota=t.notaPaciente||""}
+  return w;
+}
+function vWizard(){
+  if(!W)W=nuevoWizard();
+  const w=W,rol=w.adm?"admin":"paciente";
+  if(w.hecho)return vHecho();
+  const titulos=(w.adm?[T.cliente]:[]).concat([T.servicio,T.profesional,"Día y hora","Confirmar"]);
+  const pasoIdx=w.adm?w.paso:w.paso-1;
+  let h=ph(w.edit?"Reprogramar turno":(w.adm?"Nuevo turno":"Reservar turno"),w.adm?"Registra un turno pedido por teléfono, WhatsApp o en el consultorio.":"Turnos de "+SLOT+" minutos. Solo verás horarios realmente disponibles.");
+  h+='<div class="card"><div class="steps">'+titulos.map((x,i)=>'<div class="'+(i===pasoIdx?"on":i<pasoIdx?"ok":"")+'">'+(i+1)+". "+x+'</div>').join("")+'</div>';
+  if(w.paso===0){
+    const q=(w.q||"").toLowerCase();
+    const ps=DB.pacientes.filter(p=>!q||p.nombre.toLowerCase().indexOf(q)>=0||p.telefono.indexOf(q)>=0).sort((a,b)=>a.nombre.localeCompare(b.nombre)).slice(0,8);
+    h+='<h2>¿Para qué '+T.cliente.toLowerCase()+'?</h2><div class="row"><input class="i sp" id="qbox" placeholder="Buscar por nombre o celular" value="'+esc(w.q)+'" oninput="A.wq(this.value)"><button class="btn btn-o" onclick="A.pNuevo(true)">+ Nuevo</button></div><div class="grid" style="margin-top:10px;gap:8px">'+
+      ps.map(p=>'<button class="opt '+(w.pac===p.id?"on":"")+'" onclick="A.w(\'pac\',\''+p.id+'\')"><div class="sp"><b>'+esc(p.nombre)+'</b><div class="xs mu">'+esc(p.telefono)+(p.notas?" · "+esc(p.notas):"")+'</div></div></button>').join("")+'</div>';
+  }else if(w.paso===1){
+    const cats=[...new Set(DB.tratamientos.filter(t=>t.activo&&(w.adm||t.categoria!=="Urgencias")).map(t=>t.categoria))];
+    const dfil=w.dent&&w.dent!=="any"?getD(w.dent):null;
+    h+='<h2>¿Qué '+T.servicio.toLowerCase()+' necesitas?</h2>'+(dfil?'<div class="sm mu" style="margin-bottom:6px">Mostrando los que realiza '+esc(dfil.alias)+'. <a href="#" onclick="A.w(\'dent\',null);return false">Ver todos</a></div>':"")+
+     cats.map(c=>{const ts=DB.tratamientos.filter(t=>t.activo&&t.categoria===c&&habilitados(t).length&&(!dfil||dfil.categorias.indexOf(c)>=0));if(!ts.length)return"";
+      return '<div class="b sm mu" style="margin:12px 0 6px">'+esc(c)+'</div><div class="grid g2" style="gap:8px">'+ts.map(t=>'<button class="opt '+(w.tr===t.id?"on":"")+'" onclick="A.w(\'tr\',\''+t.id+'\')"><div class="sp"><b>'+esc(t.nombre)+'</b><div class="xs mu">'+durTxt(t.turnos)+'</div></div><b>'+usd(t.precio)+'</b></button>').join("")+'</div>'}).join("");
+  }else if(w.paso===2){
+    const tr=getTr(w.tr),ds=habilitados(tr);
+    h+='<h2>¿Con quién?</h2><div class="sm mu" style="margin-bottom:10px">'+esc(tr.nombre)+' · '+durTxt(tr.turnos)+'</div><div class="grid" style="gap:8px">'+
+     '<button class="opt '+(w.dent==="any"?"on":"")+'" onclick="A.w(\'dent\',\'any\')"><div class="av" style="background:linear-gradient(135deg,var(--p),var(--s))">★</div><div class="sp"><b>Cualquiera disponible</b><div class="xs mu">Te asignamos automáticamente un '+T.profesional.toLowerCase()+' libre a la hora que elijas. Más horarios para escoger.</div></div></button>'+
+     ds.map(d=>'<button class="opt '+(w.dent===d.id?"on":"")+'" onclick="A.w(\'dent\',\''+d.id+'\')">'+avatar(d)+'<div class="sp"><b>'+esc(d.nombre)+'</b><div class="xs mu">'+esc(d.especialidad)+' · Atiende: '+ORDEN_DIAS.filter(k=>(d.horario[String(k)]||[]).length).map(k=>DC[k]).join(", ")+'</div></div></button>').join("")+'</div>';
+  }else if(w.paso===3){
+    const tr=getTr(w.tr),dm=w.dent==="any"?null:getD(w.dent),max=w.adm?30:DB.reglas.anticipacion_max_dias,ndias=Math.min(max,w.adm?21:14)+1;
+    const horas=f=>(dm?horasDentista(dm,f,tr.turnos,rol,w.edit):horasCualquiera(tr,f,rol,w.edit)).filter(m=>!w.pac||!pacienteOcupado(w.pac,f,m,tr.turnos,w.edit));
+    const dias=[];for(let i=0;i<ndias;i++){const f=addDays(hoy(),i);dias.push([f,horas(f)])}
+    if(!w.fecha){const pr=dias.find(x=>x[1].length);if(pr)w.fecha=pr[0]}
+    h+='<h2>Elige día y hora</h2><div class="sm mu" style="margin-bottom:10px">'+esc(tr.nombre)+' · '+(dm?"con "+esc(dm.nombre):"Cualquiera disponible")+'</div><div class="days">'+
+     dias.map(x=>{const d=parse(x[0]),n=x[1].length;const sinAt=dm?!bloques(dm,x[0]).length:!habilitados(tr).some(y=>bloques(y,x[0]).length);
+      return '<button class="day '+(w.fecha===x[0]?"on":"")+'" '+(n?"":"disabled")+' onclick="A.w(\'fecha\',\''+x[0]+'\')"><div class="d1">'+(x[0]===hoy()?"Hoy":DC[d.getDay()])+'</div><div class="d2">'+d.getDate()+'</div><div class="d3">'+(n?n+" libres":dm&&ausencia(dm,x[0])?"Ausente":sinAt?"No atiende":"Sin cupo")+'</div></button>'}).join("")+'</div>';
+    if(w.fecha){
+      const hs=horas(w.fecha);
+      const man=hs.filter(x=>x<13*60),tar=hs.filter(x=>x>=13*60);
+      const grupo=(t,l)=>l.length?'<div class="b sm" style="margin:12px 0 6px">'+t+'</div><div class="hours">'+l.map(m=>'<button class="chip '+(w.hora===m?"on":"")+'" onclick="A.w(\'hora\','+m+')">'+toH(m)+'</button>').join("")+'</div>':"";
+      h+='<div style="margin-top:6px"><b>'+fFecha(w.fecha).replace(/^./,c=>c.toUpperCase())+'</b></div>'+(hs.length?grupo("Mañana",man)+grupo("Tarde",tar):'<div class="mu sm" style="margin-top:8px">No hay horarios disponibles este día.</div>');
+    }else h+='<div class="empty">No hay horarios disponibles en los próximos días. Prueba con otro '+T.profesional.toLowerCase()+' o "Cualquiera disponible".</div>';
+  }else if(w.paso===4){
+    const tr=getTr(w.tr),p=getP(w.pac);
+    let d=w.dent==="any"?asignar(tr,w.fecha,w.hora,w.edit,rol):getD(w.dent);
+    h+='<h2>Revisa y confirma</h2><div class="sum">'+
+     '<div><span class="mu">'+T.cliente+'</span><b>'+esc(p.nombre)+'</b></div><div><span class="mu">'+T.servicio+'</span><b>'+esc(tr.nombre)+'</b></div>'+
+     '<div><span class="mu">Fecha</span><b>'+fFecha(w.fecha)+'</b></div><div><span class="mu">Hora</span><b>'+toH(w.hora)+' – '+toH(w.hora+tr.turnos*SLOT)+' ('+durTxt(tr.turnos)+')</b></div>'+
+     '<div><span class="mu">'+T.profesional+'</span><b>'+(d?esc(d.nombre):"—")+'</b></div><div><span class="mu">Precio referencial</span><b>'+usd(tr.precio)+'</b></div></div>'+
+     (w.dent==="any"&&d?'<div class="auto">Asignación automática: '+esc(d.alias)+' está libre a esa hora y tiene la menor carga de ese día ('+carga(d.id,w.fecha,w.edit)+' turnos).</div>':"")+
+     (d?"":'<div class="alert" style="margin-top:10px">Ese horario se acaba de ocupar. Vuelve y elige otro.</div>')+
+     '<label class="f">Motivo o comentario (opcional)</label><textarea class="i" id="wnota" rows="2" placeholder="Ej.: me duele una muela del lado derecho">'+esc(w.nota)+'</textarea>'+
+     (w.adm?'<label class="f">¿Cómo pidió el turno?</label><select class="i" id="worigen"><option value="administrador">Por teléfono o WhatsApp</option><option value="presencial">En el consultorio</option></select>':"");
+  }
+  const puede=[w.pac,w.tr,w.dent,w.hora!=null,true][w.paso];
+  const minPaso=w.adm?0:1;
+  h+='<div class="row" style="margin-top:16px">'+(w.paso>minPaso&&!(w.edit&&w.paso===3)?'<button class="btn btn-o" onclick="A.wPaso(-1)">‹ Atrás</button>':"")+(w.edit?'<button class="btn btn-o" onclick="A.go(\''+(w.adm?"agenda":"misturnos")+'\')">Cancelar cambio</button>':"")+'<span class="sp"></span>'+
+    (w.paso<4?'<button class="btn btn-p" '+(puede?"":"disabled")+' onclick="A.wPaso(1)">Continuar ›</button>':'<button class="btn btn-p" onclick="A.confirmar()">'+(w.edit?"Guardar cambio":"Confirmar turno")+'</button>')+'</div></div>';
+  return h;
+}
+function vHecho(){
+  const t=DB.turnos.find(x=>x.id===W.hecho),d=getD(t.dentistaId);
+  return '<div class="card ok-box"><div class="ic">✓</div><h1>'+(W.edit?"Turno reprogramado":"¡Turno confirmado!")+'</h1><p class="mu">'+(W.adm?"Registrado para "+esc(getP(t.pacienteId).nombre)+".":"Te esperamos. Llega 10 minutos antes.")+'</p>'+
+  '<div style="max-width:460px;margin:0 auto;text-align:left">'+tarjetaTurno(t,true)+'</div>'+
+  (t.asignacion==="automatica"?'<div class="auto" style="max-width:460px;margin:12px auto 0">Elegiste "Cualquiera disponible" y el sistema asignó a '+esc(d.nombre)+'.</div>':"")+
+  '<div class="row" style="justify-content:center;margin-top:16px">'+(W.adm?'<a class="btn btn-o" target="_blank" rel="noopener" href="'+wa(getP(t.pacienteId).telefono,"Hola "+getP(t.pacienteId).nombre.split(" ")[0]+", tu turno en "+DB.negocio.nombre+" quedó para el "+fFecha(t.fecha)+" a las "+t.hora+" con "+d.nombre+". Te esperamos.")+'">Enviar confirmación por WhatsApp</a><button class="btn btn-p" onclick="A.agIr(\''+t.fecha+'\')">Ver en la agenda</button>':'<button class="btn btn-o" onclick="A.go(\'misturnos\')">Ver mis turnos</button><button class="btn btn-p" onclick="A.go(\'inicio\')">Ir al inicio</button>')+'</div></div>';
+}
+
+/* ---------- emergencias ---------- */
+// Protocolo: 1) cada dentista guarda el último turno de cada bloque para emergencias; 2) el paciente pide atención y recibe el primer turno libre de hoy;
+// 3) si no hay, la solicitud queda pendiente y el administrador la atiende como sobreturno con el dentista que elija; 4) la app muestra a quién afecta y arma el aviso por WhatsApp.
+function vEmergencia(){
+  const u=me(),tr=urgTr(),n=DB.negocio,E=S.em||(S.em={sintoma:"",detalle:"",buscado:false});
+  const pend=(DB.emergencias||[]).find(e=>e.pacienteId===u.ref&&e.estado==="pendiente");
+  const hoyUrg=DB.turnos.filter(t=>t.pacienteId===u.ref&&esUrg(t)&&t.estado==="reservado"&&t.fecha>=hoy());
+  let h=ph("Atención de emergencia","Te damos el primer turno libre de hoy con el "+T.profesional.toLowerCase()+" disponible.");
+  h+='<div class="alert"><b>Si tienes hinchazón que te dificulta respirar o tragar, sangrado abundante o un golpe fuerte en la cara, ve a la emergencia de un hospital o llama al 911.</b></div>';
+  if(hoyUrg.length)return h+'<div class="hl"><h2>Tu turno de emergencia</h2>'+hoyUrg.map(t=>tarjetaTurno(t,true)).join("")+'<p class="sm" style="margin-bottom:0">Llega 10 minutos antes. Si empeoras, llama al '+esc(n.telefono)+'.</p></div>';
+  if(pend)return h+'<div class="hl"><h2>Recibimos tu solicitud</h2><p>'+esc(pend.sintoma)+(pend.detalle?": "+esc(pend.detalle):"")+'</p><p class="sm">El consultorio te llamará para darte un sobreturno lo antes posible ('+haceTxt(pend.creado)+'). Si no te llaman pronto, comunícate al <b>'+esc(n.telefono)+'</b>.</p><a class="btn btn-o" target="_blank" rel="noopener" href="'+wa(n.telefono,"Hola, envié una solicitud de emergencia: "+pend.sintoma+".")+'">Escribir por WhatsApp</a></div>';
+  if(!tr)return h+'<div class="card">Llama al consultorio: <b>'+esc(n.telefono)+'</b></div>';
+  h+='<div class="card"><h2>¿Qué te pasa?</h2><div class="hours">'+(DB.sintomas||[]).map(x=>'<button class="chip '+(E.sintoma===x?"on":"")+'" onclick="A.emSet(\'sintoma\',this.textContent)">'+esc(x)+'</button>').join("")+'</div>'+
+    '<label class="f">Cuéntanos un poco más (opcional)</label><textarea class="i" id="emdet" rows="2" placeholder="Ej.: me duele la muela de abajo a la derecha desde ayer">'+esc(E.detalle)+'</textarea>'+
+    '<button class="btn btn-em" style="margin-top:12px" '+(E.sintoma?"":"disabled")+' onclick="A.emBuscar()">Buscar turno de emergencia</button></div>';
+  if(E.buscado){
+    const f0=hoy(),best=primerEmergencia(tr,f0),man=addDays(f0,1);let best2=null,f2=man;
+    for(let i=1;i<4&&!best2;i++){f2=addDays(f0,i);best2=primerEmergencia(tr,f2)}
+    h+='<div class="card" style="margin-top:12px">';
+    if(best)h+='<h2>Te podemos atender hoy a las '+toH(best.t)+'</h2><div class="row">'+avatar(best.d)+'<div><b>'+esc(best.d.nombre)+'</b><div class="sm mu">'+esc(tr.nombre)+' · '+usd(tr.precio)+' (referencial)</div></div></div><button class="btn btn-em" style="margin-top:12px" onclick="A.emConfirmar(\''+best.d.id+'\',\''+f0+'\','+best.t+')">Confirmar turno de emergencia</button>';
+    else h+='<h2>Hoy ya no quedan turnos libres</h2><p class="sm">Envía tu solicitud y el consultorio te llamará para atenderte como sobreturno con el primer '+T.profesional.toLowerCase()+' que pueda.</p><button class="btn btn-em" onclick="A.emSolicitar()">Enviar solicitud de emergencia</button>'+
+      (best2?'<p class="sm" style="margin-top:14px">O reserva el primer turno disponible: <b>'+fFecha(f2)+' a las '+toH(best2.t)+'</b> con '+esc(best2.d.alias)+'.</p><button class="btn btn-o" onclick="A.emConfirmar(\''+best2.d.id+'\',\''+f2+'\','+best2.t+')">Reservar ese turno</button>':"");
+    h+='</div>';
+  }
+  return h;
+}
+function vEmergencias(){
+  const pend=(DB.emergencias||[]).filter(e=>e.estado==="pendiente").sort((a,b)=>a.creado.localeCompare(b.creado));
+  const hoyT=DB.turnos.filter(t=>esUrg(t)&&t.fecha===hoy()).sort((a,b)=>a.hora.localeCompare(b.hora));
+  let h=ph("Emergencias","Solicitudes de "+T.clientes.toLowerCase()+" y emergencias atendidas hoy.",'<button class="btn btn-em" onclick="A.emNueva()">+ Registrar emergencia</button>');
+  h+='<div class="grid g2"><div><div class="card" style="margin-bottom:12px"><h2>Esperando atención ('+pend.length+')</h2>'+(pend.length?pend.map(e=>{const p=getP(e.pacienteId)||{nombre:"—",telefono:""};
+    return '<div class="em-box" style="margin-bottom:10px"><div class="row"><b>'+esc(p.nombre)+'</b><span class="sp"></span><span class="xs mu">'+haceTxt(e.creado)+'</span></div><div style="color:var(--er);font-weight:600">'+esc(e.sintoma)+'</div>'+(e.detalle?'<div class="sm">'+esc(e.detalle)+'</div>':"")+(p.notas?'<div class="xs" style="color:var(--er)">'+esc(p.notas)+'</div>':"")+
+    '<div class="row" style="margin-top:8px;gap:6px"><button class="btn btn-em btn-sm" onclick="A.atender(\''+e.id+'\')">Atender</button><a class="btn btn-o btn-sm" target="_blank" rel="noopener" href="'+wa(p.telefono,"Hola "+p.nombre.split(" ")[0]+", recibimos tu solicitud de emergencia en "+DB.negocio.nombre+". ")+'">WhatsApp</a><span class="sm mu">'+esc(p.telefono)+'</span><span class="sp"></span><button class="btn btn-o btn-sm" onclick="A.emCerrar(\''+e.id+'\')">Descartar</button></div></div>'}).join(""):'<div class="mu sm">No hay emergencias pendientes.</div>')+'</div>'+
+    '<div class="card"><h2>Emergencias de hoy</h2>'+(hoyT.length?'<div class="tw"><table class="t">'+hoyT.map(t=>filaTurno(t)).join("")+'</table></div>':'<div class="mu sm">Ninguna todavía.</div>')+'</div></div>'+
+    '<div class="card"><h2>Cómo funciona</h2><ol class="sm" style="padding-left:18px;margin:0">'+
+    '<li style="margin-bottom:8px"><b>Cupo reservado:</b> '+(DB.reglas.cupo_emergencia?'el último turno de cada bloque (mañana y tarde) de cada '+T.profesional.toLowerCase()+' queda libre para emergencias; los '+T.clientes.toLowerCase()+' no lo pueden reservar para citas normales.':'está desactivado (actívalo en Configuración).')+'</li>'+
+    '<li style="margin-bottom:8px"><b>El '+T.cliente.toLowerCase()+' pide atención</b> desde la app y recibe el primer turno libre de hoy (incluye los cupos de emergencia).</li>'+
+    '<li style="margin-bottom:8px"><b>Si no hay turnos libres</b>, la solicitud aparece aquí. Llámalo y atiéndelo como <b>sobreturno</b> con el '+T.profesional.toLowerCase()+' que esté atendiendo.</li>'+
+    '<li style="margin-bottom:8px"><b>Pacientes afectados:</b> la app muestra quién viene después y arma el mensaje de WhatsApp para avisarle del retraso o reprogramarle.</li>'+
+    '<li><b>Casos graves</b> (dificultad para respirar o tragar, sangrado abundante, golpe fuerte): derivar a la emergencia de un hospital o al 911.</li></ol></div></div>';
+  return h;
+}
+function atHtml(){
+  const X=S.at,e=(DB.emergencias||[]).find(x=>x.id===X.eid),p=getP(e.pacienteId),tr=urgTr(),f=hoy();
+  const ds=habilitados(tr).filter(d=>bloques(d,f).length);
+  const prox=Math.ceil(ahoraMin()/SLOT)*SLOT;
+  let h='<div class="row"><h2 style="margin:0;color:var(--er)">Atender emergencia</h2><span class="sp"></span><button class="btn btn-o btn-sm" onclick="A.cerrar()">✕</button></div><div class="sm" style="margin:4px 0 10px"><b>'+esc(p.nombre)+'</b> · '+esc(e.sintoma)+(e.detalle?" · "+esc(e.detalle):"")+'</div>';
+  if(!ds.length)return h+'<div class="alert">Hoy no atiende ningún '+T.profesional.toLowerCase()+' habilitado para emergencias. Deriva al '+T.cliente.toLowerCase()+' o agenda el primer turno de mañana desde Nuevo turno.</div>';
+  h+='<div class="sm mu" style="margin-bottom:6px">Elige con quién y a qué hora:</div><div class="grid" style="gap:8px">'+ds.map(d=>{
+    const libreH=horasDentista(d,f,tr.turnos,"admin",null,true)[0];
+    const bl=bloques(d,f).find(b=>toMin(b.fin)>prox);const sob=bl?Math.max(prox,toMin(bl.inicio)):null;
+    const op=(hh,so,txt)=>'<button class="chip '+(X.dId===d.id&&X.hora===hh&&X.sobre===so?"on":"")+'" onclick="A.atSel(\''+d.id+'\','+hh+','+so+')">'+txt+'</button>';
+    return '<div class="opt" style="cursor:default">'+avatar(d)+'<div class="sp"><b>'+esc(d.alias)+'</b><div class="xs mu">'+bloques(d,f).map(b=>b.inicio+"–"+b.fin).join(" · ")+'</div><div class="row" style="margin-top:6px;gap:6px">'+
+      (libreH!=null?op(libreH,false,"Libre "+toH(libreH)+(esCupoEmergencia(d,f,libreH)?" (cupo de emergencia)":"")):'<span class="xs mu">Sin turnos libres hoy</span>')+(sob!=null&&sob!==libreH?op(sob,true,"Sobreturno "+toH(sob)):"")+'</div></div></div>'}).join("")+'</div>';
+  if(X.dId){
+    const d=getD(X.dId),af=X.sobre?afectados(d.id,f,X.hora,tr.turnos):[];
+    if(X.sobre)h+='<div class="em-box" style="margin-top:12px"><b>Pacientes afectados por el sobreturno ('+af.length+')</b>'+(af.length?af.map(t=>{const q=getP(t.pacienteId);return '<div class="row sm" style="padding:6px 0;border-top:1px solid #f3d5d9"><b>'+t.hora+'</b>'+esc(q?q.nombre:"")+'<span class="sp"></span><a class="btn btn-o btn-sm" target="_blank" rel="noopener" href="'+wa(q&&q.telefono,"Hola "+(q?q.nombre.split(" ")[0]:"")+", te escribimos de "+DB.negocio.nombre+". "+d.nombre+" está atendiendo una emergencia y tu turno de las "+t.hora+" podría retrasarse unos 30 minutos. Si prefieres, te reprogramamos. Disculpa las molestias.")+'">Avisar retraso</a><button class="btn btn-o btn-sm" onclick="A.reprogramar(\''+t.id+'\')">Reprogramar</button></div>'}).join(""):'<div class="sm mu">Nadie: no hay turnos que se crucen en la próxima hora.</div>')+'</div>';
+    h+='<div class="row" style="margin-top:14px"><span class="sm">'+esc(d.alias)+' · hoy '+toH(X.hora)+(X.sobre?" (sobreturno)":"")+'</span><span class="sp"></span><button class="btn btn-em" onclick="A.atConfirmar()">Confirmar</button></div>';
+  }
+  return h;
+}
+
+/* ---------- acciones ---------- */
+const A=window.A={
+  go:go,cerrar:()=>{S.at=null;modal("")},
+  menu(){S.menu=!S.menu;render()},
+  async login(e){e.preventDefault();const r=await hacer(RED.entrar($("#lu").value.trim(),$("#lc").value));if(r)entrar()},
+  async demo(i){const c=DB.demoCuentas[i];const r=await hacer(RED.entrar(c.usuario,c.clave));if(r)entrar()},
+  reg(v){S.registro=v;render()},
+  async registrar(e){e.preventDefault();const r=await hacer(RED.registro({nombre:$("#rn").value.trim(),telefono:$("#rt").value.trim(),email:$("#re").value.trim(),clave:$("#rc").value,acepto:true}),"Cuenta creada. ¡Bienvenido!");if(r){S.registro=false;entrar()}},
+  async salir(){await hacer(RED.salir());S={};W=null;render()},
+  reset(){confirmar("¿Reiniciar la demo? Se borran los cambios hechos en este navegador.",async()=>{W=null;await hacer(LOCAL.reiniciar(),"Demo reiniciada.");S.view=null;render()})},
+  limpiarDemo(){modal('<h2>Empezar en limpio</h2><p class="sm">Se borran los '+T.profesionales.toLowerCase()+' de ejemplo, los '+T.clientes.toLowerCase()+' de ejemplo y sus turnos, y las cuentas de demo. Quedan los '+T.servicios.toLowerCase()+', los precios y los '+T.profesionales.toLowerCase()+' reales. Las cuentas de los '+T.profesionales.toLowerCase()+' reales reciben una clave nueva que verás al terminar.</p>'+
+    '<label class="f">Nuevo usuario del administrador</label><input class="i" id="lu2" value="admin"><label class="f">Nueva clave del administrador (mín. 8)</label><input class="i" id="lc2" type="password" minlength="8">'+
+    '<div class="row" style="margin-top:14px"><button class="btn btn-o" onclick="A.cerrar()">Cancelar</button><span class="sp"></span><button class="btn btn-d" onclick="A.limpiarOk()">Borrar datos de ejemplo</button></div>')},
+  async limpiarOk(){const r=await hacer(RED.limpiar({usuario:$("#lu2").value.trim(),clave:$("#lc2").value}));if(r){S.view=null;render();modal('<h2>Listo</h2><p>La app quedó sin datos de ejemplo. Entrega estas claves temporales:</p>'+(r.cuentas||[]).map(c=>'<div class="sum" style="margin-bottom:6px"><div><span>'+esc(c.nombre)+'</span><b>'+esc(c.usuario)+' · '+esc(c.clave)+'</b></div></div>').join("")+'<p class="sm mu">Cada uno puede cambiarla en Mi perfil.</p><button class="btn btn-p" onclick="A.cerrar()">Entendido</button>')}},
+  async respaldo(){try{const r=await pedir("POST","/api/respaldo",{});descargar("respaldo-"+hoy()+".json",r)}catch(e){toast(e.message,1)}},
+  async misDatos(){try{const r=await RED.misDatos();descargar("mis-datos.json",r)}catch(e){toast(e.message,1)}},
+  eliminarCuenta(){modal('<h2>Eliminar mi cuenta</h2><p class="sm">Se borran tu cuenta y tus datos de contacto. Tus turnos futuros se cancelan. Esta acción no se puede deshacer.</p><label class="f">Escribe tu clave para confirmar</label><input class="i" type="password" id="ecc"><div class="row" style="margin-top:14px"><button class="btn btn-o" onclick="A.cerrar()">Cancelar</button><span class="sp"></span><button class="btn btn-d" onclick="A.eliminarOk()">Eliminar</button></div>')},
+  async eliminarOk(){const r=await hacer(RED.eliminarCuenta($("#ecc").value),"Tu cuenta fue eliminada.");if(r){S={};render()}},
+  buscar(v){S.q=v;render();const b=$("#qbox");if(b){b.focus();b.setSelectionRange(v.length,v.length)}},
+  agModo(m){S.agModo=m;render()},agMover(n){const m=S.agModo==="semana"&&S.view==="agenda"?7:1;S.agFecha=addDays(S.agFecha||hoy(),n*(Math.abs(n)===7?1:m));render()},
+  agHoy(){S.agFecha=hoy();render()},agFecha(v){if(v){S.agFecha=v;render()}},agIr(f){S.agFecha=f;S.agModo="dia";go("agenda")},verDia(f){S.agFecha=f;go("miagenda")},
+  verCx(v){S.verCx=v;render()},
+  turno(id){
+    const u=me(),t=DB.turnos.find(x=>x.id===id);if(!t||t.anon)return;
+    const p=getP(t.pacienteId)||{nombre:"—",telefono:"",notas:""},d=getD(t.dentistaId),tr=getTr(t.tratamientoId)||{nombre:"—"};
+    const puedeNota=u.rol==="admin"||(u.rol==="dentista"&&u.ref===t.dentistaId);
+    const fut=t.estado==="reservado";
+    modal('<div class="row"><h2 style="margin:0">'+esc(p.nombre)+'</h2>'+badge(t.estado)+(esUrg(t)?'<span class="urg-tag">EMERGENCIA</span>':"")+'<span class="sp"></span><button class="btn btn-o btn-sm" onclick="A.cerrar()">✕</button></div>'+
+     (p.notas?'<div class="alert" style="margin:10px 0">'+esc(p.notas)+'</div>':"")+
+     '<div class="sum" style="margin-top:10px"><div><span class="mu">'+T.servicio+'</span><b>'+esc(tr.nombre)+'</b></div>'+(t.sintoma?'<div><span class="mu">Motivo de emergencia</span><b style="color:var(--er)">'+esc(t.sintoma)+'</b></div>':"")+'<div><span class="mu">Fecha</span><b>'+fFecha(t.fecha)+'</b></div><div><span class="mu">Hora</span><b>'+t.hora+' – '+toH(toMin(t.hora)+t.turnos*SLOT)+(t.sobreturno?" (sobreturno)":"")+'</b></div><div><span class="mu">'+T.profesional+'</span><b>'+esc(d?d.nombre:"—")+'</b></div>'+
+     '<div><span class="mu">Precio referencial</span><b>'+usd(t.precio)+'</b></div><div><span class="mu">Origen</span><b>'+(t.origen==="app"?"Reservado por el "+T.cliente.toLowerCase()+" en la app":t.origen==="presencial"?"En el consultorio":"Registrado por el administrador")+(t.asignacion==="automatica"?" · asignación automática":"")+'</b></div>'+(t.notaPaciente?'<div><span class="mu">Comentario del '+T.cliente.toLowerCase()+'</span><b>'+esc(t.notaPaciente)+'</b></div>':"")+'</div>'+
+     (puedeNota?'<label class="f">Nota clínica</label><textarea class="i" id="tnota" rows="3" placeholder="Hallazgos, procedimiento, indicaciones">'+esc(t.nota||"")+'</textarea>':"")+
+     '<div class="row" style="margin-top:14px;gap:6px">'+
+     (puedeNota&&fut?'<button class="btn btn-ok btn-sm" onclick="A.estado(\''+id+'\',\'atendido\')">Atendido</button><button class="btn btn-o btn-sm" onclick="A.estado(\''+id+'\',\'no_asistio\')">No asistió</button>':"")+
+     (u.rol==="admin"&&fut?'<button class="btn btn-o btn-sm" onclick="A.reprogramar(\''+id+'\')">Reprogramar</button><button class="btn btn-d btn-sm" onclick="A.cancelar(\''+id+'\')">Cancelar turno</button>':"")+
+     (u.rol==="admin"&&!fut&&t.estado!=="cancelado"?'<button class="btn btn-o btn-sm" onclick="A.estado(\''+id+'\',\'reservado\')">Volver a reservado</button>':"")+
+     (p.telefono&&d?'<a class="btn btn-o btn-sm" target="_blank" rel="noopener" href="'+wa(p.telefono,"Hola "+p.nombre.split(" ")[0]+", te recordamos tu turno en "+DB.negocio.nombre+" el "+fFecha(t.fecha)+" a las "+t.hora+" con "+d.nombre+".")+'">Recordar por WhatsApp</a>':"")+
+     '<span class="sp"></span>'+(puedeNota?'<button class="btn btn-p btn-sm" onclick="A.nota(\''+id+'\')">Guardar nota</button>':"")+'</div>'+
+     (u.rol==="admin"?'<div class="xs mu" style="margin-top:10px"><a href="#" onclick="A.cerrar();A.go(\'ficha\',\''+t.pacienteId+'\');return false">Ver ficha del '+T.cliente.toLowerCase()+' ›</a></div>':""));
+  },
+  nota(id){hacer(RED.accion("turno.nota",{id,nota:$("#tnota").value.trim()}),"Nota guardada.")},
+  estado(id,e){const n=$("#tnota");hacer(RED.accion("turno.estado",{id,estado:e,nota:n?n.value.trim():undefined}),"Turno marcado como "+ESTADO[e].toLowerCase()+".")},
+  cancelar(id){const t=DB.turnos.find(x=>x.id===id);confirmar("¿Cancelar el turno del "+fFecha(t.fecha)+" a las "+t.hora+"?",()=>hacer(RED.accion("turno.cancelar",{id}),"Turno cancelado. El horario quedó libre."))},
+  reprogramar(id){modal("");S.at=null;go(me().rol==="admin"?"nuevo":"reservar",{edit:id})},
+  rapido(dId,f,m){
+    const d=getD(dId),trs=DB.tratamientos.filter(t=>t.activo&&d.categorias.indexOf(t.categoria)>=0);
+    modal('<div class="row"><h2 style="margin:0">Agendar con '+esc(d.alias)+'</h2><span class="sp"></span><button class="btn btn-o btn-sm" onclick="A.cerrar()">✕</button></div><div class="mu sm">'+fFecha(f)+' · '+toH(m)+(esCupoEmergencia(d,f,m)?' · <span style="color:var(--er)">cupo de emergencia</span>':"")+'</div>'+
+     '<label class="f">'+T.cliente+'</label><input class="i" id="rpq" list="rpl" placeholder="Escribe el nombre o celular"><datalist id="rpl">'+DB.pacientes.map(p=>'<option value="'+esc(p.nombre+" · "+p.telefono)+'">').join("")+'</datalist>'+
+     '<label class="f">'+T.servicio+'</label><select class="i" id="rpt">'+trs.map(t=>'<option value="'+t.id+'">'+esc(t.nombre)+' · '+durTxt(t.turnos)+' · '+usd(t.precio)+'</option>').join("")+'</select>'+
+     '<div class="xs mu" style="margin-top:6px">Se valida el horario de '+esc(d.alias)+' y que no se cruce con otros turnos.</div>'+
+     '<div class="row" style="margin-top:14px"><button class="btn btn-o" onclick="A.pNuevo()">+ '+T.cliente+' nuevo</button><span class="sp"></span><button class="btn btn-p" onclick="A.rapidoOk(\''+dId+'\',\''+f+'\','+m+')">Agendar</button></div>');
+  },
+  rapidoOk(dId,f,m){
+    const v=$("#rpq").value.trim(),p=DB.pacientes.find(x=>v===x.nombre+" · "+x.telefono||v===x.telefono||v.toLowerCase()===x.nombre.toLowerCase());
+    if(!p)return toast("Elige un "+T.cliente.toLowerCase()+" de la lista o créalo.",1);
+    const tr=getTr($("#rpt").value);
+    hacer(RED.accion("turno.crear",{pacienteId:p.id,dentistaId:dId,tratamientoId:tr.id,fecha:f,hora:toH(m),origen:"administrador",emergencia:tr.categoria==="Urgencias"}),"Turno agendado para "+p.nombre+".");
+  },
+  wq(v){W.q=v;render();const b=$("#qbox");b.focus();b.setSelectionRange(v.length,v.length)},
+  w(k,v){W[k]=v;if(k==="tr"){if(W.dent&&W.dent!=="any"&&getD(W.dent).categorias.indexOf(getTr(v).categoria)<0)W.dent=null;W.fecha=null;W.hora=null}
+    if(k==="dent"){W.fecha=null;W.hora=null}if(k==="fecha")W.hora=null;render()},
+  wPaso(n){const nt=$("#wnota");if(nt)W.nota=nt.value;W.paso+=n;if(W.paso===3&&n<0)W.hora=null;render();window.scrollTo(0,0)},
+  async confirmar(){
+    const w=W;w.nota=$("#wnota").value.trim();const tr=getTr(w.tr);
+    try{
+      const r=await RED.accion("turno.crear",{pacienteId:w.pac,dentistaId:w.dent,tratamientoId:w.tr,fecha:w.fecha,hora:toH(w.hora),nota:w.nota,editId:w.edit,origen:w.adm?(($("#worigen")||{}).value||"administrador"):"app",emergencia:tr.categoria==="Urgencias"});
+      DB=r.estado;w.hecho=r.id;render();window.scrollTo(0,0);
+    }catch(e){toast(e.message,1);w.paso=3;w.hora=null;render()}
+  },
+  emSet(k,v){S.em[k]=v;S.em.buscado=false;const d=$("#emdet");if(d)S.em.detalle=d.value;render()},
+  emBuscar(){S.em.detalle=($("#emdet")||{}).value||"";S.em.buscado=true;render()},
+  async emConfirmar(dId,f,m){const E=S.em,tr=urgTr();const r=await hacer(RED.accion("turno.crear",{dentistaId:dId,tratamientoId:tr.id,fecha:f,hora:toH(m),nota:E.detalle,emergencia:true,sintoma:E.sintoma}),r=>"Turno de emergencia confirmado con "+r.dentista+".");if(r)S.em=null,render()},
+  async emSolicitar(){const E=S.em;const r=await hacer(RED.accion("emergencia.solicitar",{sintoma:E.sintoma,detalle:E.detalle}),"Solicitud enviada. El consultorio te llamará.");if(r)S.em=null,render()},
+  emCerrar(id){confirmar("¿Descartar esta solicitud? Hazlo si ya la resolviste por teléfono o si el "+T.cliente.toLowerCase()+" fue derivado.",()=>hacer(RED.accion("emergencia.cerrar",{id,estado:"descartada"}),"Solicitud cerrada."))},
+  emNueva(){modal('<h2 style="color:var(--er)">Registrar emergencia</h2><p class="sm mu">Para un '+T.cliente.toLowerCase()+' que llamó o llegó al consultorio.</p><label class="f">'+T.cliente+'</label><input class="i" id="enq" list="enl" placeholder="Escribe el nombre o celular"><datalist id="enl">'+DB.pacientes.map(p=>'<option value="'+esc(p.nombre+" · "+p.telefono)+'">').join("")+'</datalist>'+
+    '<label class="f">¿Qué le pasa?</label><select class="i" id="ens">'+(DB.sintomas||[]).map(x=>'<option>'+esc(x)+'</option>').join("")+'</select><label class="f">Detalle</label><input class="i" id="end">'+
+    '<div class="row" style="margin-top:14px"><button class="btn btn-o" onclick="A.pNuevo()">+ '+T.cliente+' nuevo</button><span class="sp"></span><button class="btn btn-em" onclick="A.emNuevaOk()">Continuar</button></div>')},
+  async emNuevaOk(){const v=$("#enq").value.trim(),p=DB.pacientes.find(x=>v===x.nombre+" · "+x.telefono||v===x.telefono||v.toLowerCase()===x.nombre.toLowerCase());
+    if(!p)return toast("Elige un "+T.cliente.toLowerCase()+" de la lista o créalo.",1);
+    const r=await hacer(RED.accion("emergencia.nueva",{pacienteId:p.id,sintoma:$("#ens").value,detalle:$("#end").value.trim()}));if(r)A.atender(r.id)},
+  atender(eid){if(!urgTr())return toast("Activa el tratamiento de emergencia en "+T.servicios+" y precios.",1);S.at={eid,dId:null,hora:null,sobre:false};modal(atHtml())},
+  atSel(dId,h,so){Object.assign(S.at,{dId,hora:h,sobre:!!so});modal(atHtml())},
+  async atConfirmar(){const X=S.at,e=DB.emergencias.find(x=>x.id===X.eid);
+    const r=await hacer(RED.accion("turno.crear",{pacienteId:e.pacienteId,dentistaId:X.dId,tratamientoId:urgTr().id,fecha:hoy(),hora:toH(X.hora),emergencia:true,sobreturno:X.sobre,sintoma:e.sintoma,nota:e.detalle,emergenciaId:e.id,origen:"administrador"}),"Emergencia agendada. Avisa al "+T.cliente.toLowerCase()+".");
+    if(r)S.at=null},
+  trSet(id,k,v){const t=Object.assign({},getTr(id));t[k]=k==="activo"?v:k==="nombre"?v:Number(v);
+    hacer(RED.accion("tratamiento.guardar",t),k==="precio"?"Precio de "+t.nombre+" actualizado a "+usd(t.precio)+".":"Cambio guardado.",false)},
+  ajuste(){modal('<h2>Ajustar todos los precios</h2><p class="sm mu">Ej.: 5 sube 5 %, -10 baja 10 %. Se redondea a 0.50.</p><input class="i" id="ajp" type="number" step="0.5" value="5"><div class="row" style="margin-top:14px"><button class="btn btn-o" onclick="A.cerrar()">Cancelar</button><span class="sp"></span><button class="btn btn-p" onclick="A.ajusteOk()">Aplicar</button></div>')},
+  ajusteOk(){const n=parseFloat($("#ajp").value);hacer(RED.accion("tratamiento.ajuste",{pct:n}),"Precios ajustados "+n+" %.")},
+  si(){const f=CONF;CONF=null;modal("");f&&f()},
+  trNuevo(){const cats=[...new Set(DB.tratamientos.map(t=>t.categoria))];
+    modal('<h2>Nuevo '+T.servicio.toLowerCase()+'</h2><label class="f">Nombre</label><input class="i" id="nn"><label class="f">Categoría</label><input class="i" id="nc" list="ncl"><datalist id="ncl">'+cats.map(c=>'<option value="'+esc(c)+'">').join("")+'</datalist>'+
+     '<label class="f">Precio referencial (USD)</label><input class="i" id="np" type="number" min="0" step="0.5"><label class="f">Duración</label><select class="i" id="nd">'+[1,2,3,4].map(n=>'<option value="'+n+'">'+durTxt(n)+'</option>').join("")+'</select><label class="f">Descripción</label><input class="i" id="nde">'+
+     '<div class="xs mu" style="margin-top:6px">Lo podrán agendar los '+T.profesionales.toLowerCase()+' que tengan habilitada esa categoría.</div><div class="row" style="margin-top:14px"><button class="btn btn-o" onclick="A.cerrar()">Cancelar</button><span class="sp"></span><button class="btn btn-p" onclick="A.trCrear()">Crear</button></div>')},
+  trCrear(){const c=$("#nc").value.trim();hacer(RED.accion("tratamiento.guardar",{nombre:$("#nn").value.trim(),categoria:c,precio:parseFloat($("#np").value),turnos:+$("#nd").value,descripcion:$("#nde").value.trim(),activo:true}),()=>DB.dentistas.some(d=>d.categorias.indexOf(c)>=0)?"Creado.":"Creado. Ojo: ningún "+T.profesional.toLowerCase()+" tiene habilitada la categoría "+c+".")},
+  dEditar(id){
+    const d=id?getD(id):{id:null,nombre:"",alias:"",especialidad:"",registro:"",color:"#0696B0",categorias:["General","Urgencias"],activo:true,horario:{"1":[],"2":[],"3":[],"4":[],"5":[],"6":[],"0":[]},ausencias:[]};
+    S.dTmp=JSON.parse(JSON.stringify(d));
+    const cats=[...new Set(DB.tratamientos.map(t=>t.categoria))];
+    const opts=sel=>{let o="";for(let m=6*60;m<=21*60;m+=SLOT)o+='<option '+(toH(m)===sel?"selected":"")+'>'+toH(m)+'</option>';return o};
+    const fila=k=>{const b=d.horario[String(k)]||[];const b1=b[0]||{inicio:"08:00",fin:"12:30"},b2=b[1];
+      return '<tr><td><label class="row" style="gap:6px"><input type="checkbox" id="ha'+k+'" '+(b.length?"checked":"")+'> '+DC[k]+'</label></td>'+
+      '<td><select class="i" id="h1i'+k+'" style="width:88px">'+opts(b1.inicio)+'</select></td><td><select class="i" id="h1f'+k+'" style="width:88px">'+opts(b1.fin)+'</select></td>'+
+      '<td><label class="row xs" style="gap:4px"><input type="checkbox" id="hb'+k+'" '+(b2?"checked":"")+'> 2.º</label></td><td><select class="i" id="h2i'+k+'" style="width:88px">'+opts(b2?b2.inicio:"14:00")+'</select></td><td><select class="i" id="h2f'+k+'" style="width:88px">'+opts(b2?b2.fin:"18:00")+'</select></td></tr>'};
+    modal('<div class="row"><h2 style="margin:0">'+(id?"Editar "+esc(d.alias):"Nuevo "+T.profesional.toLowerCase())+'</h2><span class="sp"></span><button class="btn btn-o btn-sm" onclick="A.cerrar()">✕</button></div>'+
+     '<div class="grid g2" style="gap:0 12px"><div><label class="f">Nombre completo</label><input class="i" id="dn" value="'+esc(d.nombre)+'" placeholder="Dra. Ana Pérez"></div><div><label class="f">Nombre corto</label><input class="i" id="da" value="'+esc(d.alias)+'" placeholder="Dra. Pérez"></div>'+
+     '<div><label class="f">Especialidad</label><input class="i" id="de" value="'+esc(d.especialidad)+'"></div><div><label class="f">Registro profesional</label><input class="i" id="dr" value="'+esc(d.registro)+'"></div></div>'+
+     '<div class="row"><div><label class="f">Color en agenda</label><input type="color" id="dc" value="'+d.color+'" style="width:60px;height:36px;border:none"></div><label class="row" style="gap:6px;margin-top:22px"><input type="checkbox" id="dact" '+(d.activo?"checked":"")+'> Activo (recibe turnos)</label></div>'+
+     '<label class="f">Categorías de '+T.servicios.toLowerCase()+' que realiza</label><div>'+cats.map(c=>'<label class="tag" style="padding:4px 8px;cursor:pointer"><input type="checkbox" class="dcat" value="'+esc(c)+'" '+(d.categorias.indexOf(c)>=0?"checked":"")+'> '+esc(c)+'</label>').join("")+'</div>'+
+     '<label class="f">Horario semanal (bloques de atención)</label><div class="tw"><table class="t sched"><tr><th>Día</th><th>Desde</th><th>Hasta</th><th></th><th>Desde</th><th>Hasta</th></tr>'+ORDEN_DIAS.map(fila).join("")+'</table></div>'+
+     '<label class="f">Ausencias (vacaciones, congresos, permisos)</label><div id="ausl">'+ausHtml()+'</div><div class="row" style="margin-top:6px"><input type="date" class="i" id="adf" style="width:170px" min="'+hoy()+'"><input class="i sp" id="adm" placeholder="Motivo"><button class="btn btn-o btn-sm" onclick="A.ausAdd()">Agregar</button></div>'+
+     '<div class="row" style="margin-top:16px"><button class="btn btn-o" onclick="A.cerrar()">Cancelar</button><span class="sp"></span><button class="btn btn-p" onclick="A.dGuardar()">Guardar</button></div>');
+  },
+  ausAdd(){const f=$("#adf").value,m=$("#adm").value.trim()||"Ausencia";if(!f)return toast("Elige la fecha.",1);if(S.dTmp.ausencias.some(a=>a.fecha===f))return toast("Ya hay una ausencia ese día.",1);S.dTmp.ausencias.push({fecha:f,motivo:m});S.dTmp.ausencias.sort((a,b)=>a.fecha.localeCompare(b.fecha));$("#ausl").innerHTML=ausHtml();$("#adm").value=""},
+  ausDel(i){S.dTmp.ausencias.splice(i,1);$("#ausl").innerHTML=ausHtml()},
+  async dGuardar(){
+    const d=S.dTmp,horario={};
+    for(const k of ORDEN_DIAS){const bl=[];if($("#ha"+k).checked){bl.push({inicio:$("#h1i"+k).value,fin:$("#h1f"+k).value});if($("#hb"+k).checked)bl.push({inicio:$("#h2i"+k).value,fin:$("#h2f"+k).value})}
+      for(const b of bl)if(toMin(b.inicio)>=toMin(b.fin))return toast(DIAS[k]+": la hora de inicio debe ser menor que la de fin.",1);
+      if(bl.length===2&&toMin(bl[1].inicio)<toMin(bl[0].fin))return toast(DIAS[k]+": el 2.º bloque debe empezar después del primero.",1);
+      horario[String(k)]=bl}
+    Object.assign(d,{nombre:$("#dn").value.trim(),alias:$("#da").value.trim(),especialidad:$("#de").value.trim(),registro:$("#dr").value.trim(),color:$("#dc").value,activo:$("#dact").checked,categorias:[...document.querySelectorAll(".dcat:checked")].map(x=>x.value),horario});
+    const r=await hacer(RED.accion("dentista.guardar",{dentista:d}),r=>(r.cuenta?"Creado. Usuario: "+r.cuenta.usuario+" · clave: "+r.cuenta.clave:"Cambios guardados.")+(r.fuera?" Atención: "+r.fuera+" turno(s) quedaron fuera del horario; reprográmalos.":""));
+    if(r&&r.cuenta)modal('<h2>'+esc(d.nombre)+' ya puede entrar</h2><div class="sum"><div><span>Usuario</span><b>'+esc(r.cuenta.usuario)+'</b></div><div><span>Clave temporal</span><b>'+esc(r.cuenta.clave)+'</b></div></div><p class="sm mu">Compártela de forma privada; puede cambiarla en Mi perfil.</p><button class="btn btn-p" onclick="A.cerrar()">Entendido</button>')},
+  pNuevo(enWizard){modal('<h2>Nuevo '+T.cliente.toLowerCase()+'</h2><label class="f">Nombre y apellido</label><input class="i" id="pnn"><label class="f">Celular</label><input class="i" id="pnt" placeholder="09XXXXXXXX" inputmode="numeric"><label class="f">Correo (opcional)</label><input class="i" id="pne"><label class="f">Alergias o condiciones (opcional)</label><input class="i" id="pnno">'+
+    '<div class="row" style="margin-top:14px"><button class="btn btn-o" onclick="A.cerrar()">Cancelar</button><span class="sp"></span><button class="btn btn-p" onclick="A.pCrear('+(enWizard?1:0)+')">Guardar</button></div>')},
+  async pCrear(enW){const r=await hacer(RED.accion("paciente.guardar",{nombre:$("#pnn").value.trim(),telefono:$("#pnt").value.trim(),email:$("#pne").value.trim(),notas:$("#pnno").value.trim()}),T.cliente+" registrado.");
+    if(r&&enW&&W){W.pac=r.id;W.paso=1;render()}},
+  pEditar(id){const p=getP(id);modal('<h2>Editar '+T.cliente.toLowerCase()+'</h2><label class="f">Nombre</label><input class="i" id="pnn" value="'+esc(p.nombre)+'"><label class="f">Celular</label><input class="i" id="pnt" value="'+esc(p.telefono)+'"><label class="f">Correo</label><input class="i" id="pne" value="'+esc(p.email)+'"><label class="f">Alergias o condiciones</label><input class="i" id="pnno" value="'+esc(p.notas)+'">'+
+    '<div class="row" style="margin-top:14px"><button class="btn btn-o" onclick="A.cerrar()">Cancelar</button><span class="sp"></span><button class="btn btn-p" onclick="A.pGuardar(\''+id+'\')">Guardar</button></div>')},
+  pGuardar(id){hacer(RED.accion("paciente.guardar",{id,nombre:$("#pnn").value.trim(),telefono:$("#pnt").value.trim(),email:$("#pne").value.trim(),notas:$("#pnno").value.trim()}),"Datos actualizados.")},
+  async uReset(id){const r=await hacer(RED.resetClave(id));if(r)modal('<h2>Clave restablecida</h2><div class="sum"><div><span>'+esc(r.nombre||"")+'</span><b>'+esc(r.clave)+'</b></div></div><p class="sm mu">Compártela de forma privada. Puede cambiarla en Mi perfil.</p><button class="btn btn-p" onclick="A.cerrar()">Entendido</button>')},
+  cfgGuardar(){hacer(RED.accion("config.guardar",{negocio:{nombre:$("#cn").value.trim(),telefono:$("#ct").value.trim(),direccion:$("#cd").value.trim()},reglas:{anticipacion_min_horas:+$("#ra").value,anticipacion_max_dias:+$("#rm").value,cancelacion_min_horas:+$("#rc").value,cupo_emergencia:$("#rce").checked}}),"Configuración guardada.")},
+  perfilGuardar(){const t=$("#pt").value.trim();hacer(RED.accion("perfil.guardar",{nombre:$("#pn").value.trim(),telefono:t,email:$("#pe").value.trim(),notas:$("#pno").value.trim()}),"Datos guardados. Tu usuario es tu celular: "+t)},
+  clave(){hacer(RED.clave($("#k1").value,$("#k2").value),"Clave cambiada.")}
+};
+function ausHtml(){const a=S.dTmp.ausencias.filter(x=>x.fecha>=hoy());return a.length?a.map(x=>'<span class="tag" style="padding:4px 8px">'+fCorta(x.fecha)+' · '+esc(x.motivo)+' <a href="#" onclick="A.ausDel('+S.dTmp.ausencias.indexOf(x)+');return false" style="color:var(--er)">✕</a></span>').join(""):'<span class="sm mu">Sin ausencias próximas.</span>'}
+let CONF=null;
+function confirmar(m,f){CONF=f;modal('<h2>Confirmar</h2><p>'+esc(m)+'</p><div class="row" style="margin-top:14px"><button class="btn btn-o" onclick="A.cerrar()">No</button><span class="sp"></span><button class="btn btn-p" onclick="A.si()">Sí</button></div>')}
+function descargar(nombre,obj){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:"application/json"}));a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function entrar(){S={view:null};W=null;render();window.scrollTo(0,0)}
+$("#app").innerHTML='<div class="loading">Cargando…</div>';
+RED.iniciar().then(r=>{DB=r.estado;render()}).catch(e=>{$("#app").innerHTML='<div class="loading">'+esc(e.message)+'</div>'});
+setInterval(async()=>{if(!me()||$("#modal").innerHTML||["agenda","miagenda","resumen","emergencias"].indexOf(S.view)<0)return;
+  try{const r=await RED.iniciar();DB=r.estado;render()}catch(e){}},60000);
+})();
+</script>
+</body>
+</html>
