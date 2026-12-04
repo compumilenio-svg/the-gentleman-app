@@ -17,7 +17,7 @@ npx wrangler dev      # http://127.0.0.1:8787
 ```
 
 ## Despliegue
-Cloudflare → Workers y Pages → Importar repositorio `the-gentleman-app`, directorio raíz `consultorio-dental`, comando `npx wrangler deploy`. Dominio: `consultorio-dental.appmini.app`.
+Worker `consultorio-dental` en Cloudflare (Workers Builds desde este repo, directorio raíz `/consultorio-dental`, comando `npx wrangler deploy`, vistas previas desactivadas). Dominio: `consultorio-dental.appmini.app`.
 
 ## Protocolo de emergencias
 1. El último turno de cada bloque de horario queda reservado para emergencias (se puede apagar en Configuración).
